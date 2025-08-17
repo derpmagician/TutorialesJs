@@ -1,0 +1,5086 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Introducción a Intl en JavaScript</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="number-format-demo.js"></script>
+  <script defer src="datetime-format-demo.js"></script>
+  <script defer src="currency-format-demo.js"></script>
+  <script defer src="locale-demo.js"></script>
+  <script defer src="collator-demo.js"></script>
+  <script defer src="plural-rules-demo.js"></script>
+  <script defer src="segmenter-demo.js"></script>
+  <script defer src="list-format-demo.js"></script>
+  <script defer src="interactive-demo.js"></script>
+  <script defer src="table-of-contents.js"></script>
+  <script defer src="theme-manager.js"></script>
+</head>
+<body>
+  <button class="switch" aria-label="Cambiar modo día/noche" onclick="toggleTheme()">🌙/☀️</button>
+  <header>
+    <h1>Introducción a Intl en JavaScript</h1>
+  </header>
+  
+  <!-- Botón de toggle para la tabla de contenidos (fuera del contenedor) -->
+  <button class="toc-toggle" aria-expanded="true" aria-controls="toc-content">
+    ✕
+  </button>
+  
+  <!-- Tabla de Contenidos -->
+  <nav class="table-of-contents">
+    <div class="toc-content" id="toc-content">
+      <h2>📋 Tabla de Contenidos</h2>
+      <ol>
+      <li><a href="#introduccion-intl">Introducción a Intl</a></li>
+      <li><a href="#formateo-numeros">Formateo de números con Intl.NumberFormat</a></li>
+      <li><a href="#formateo-fechas">Formateo de fechas y horas con Intl.DateTimeFormat</a>
+        <ul>
+          <li><a href="#calendarios-soportados">Calendarios soportados</a></li>
+        </ul>
+      </li>
+      <li><a href="#formateo-monedas">Formateo de monedas</a></li>
+      <li><a href="#localizacion-configuracion">Localización y configuración regional</a></li>
+      <li><a href="#comparacion-cadenas">Comparación de cadenas con Intl.Collator</a></li>
+      <li><a href="#pluralizacion">Pluralización con Intl.PluralRules</a></li>
+      <li><a href="#segmentacion-texto">Segmentación de texto con Intl.Segmenter</a></li>
+      <li><a href="#formateo-listas">Formateo de listas con Intl.ListFormat</a></li>
+      <li><a href="#tiempo-relativo">Uso de Intl.RelativeTimeFormat</a></li>
+      <li><a href="#apis-experimentales">APIs experimentales y avanzadas</a>
+        <ul>
+          <li><a href="#display-names">Intl.DisplayNames</a></li>
+          <li><a href="#locale-analysis">Intl.Locale - Análisis y Manipulación</a></li>
+          <li><a href="#duration-format">Intl.DurationFormat - Formateo de Duraciones</a></li>
+        </ul>
+      </li>
+      <li><a href="#soporte-idiomas">Soporte de idiomas y regiones</a>
+        <ul>
+          <li><a href="#idiomas-principales">Idiomas principales soportados</a></li>
+          <li><a href="#idiomas-especiales">Idiomas con características especiales</a></li>
+          <li><a href="#limitaciones">Limitaciones y consideraciones</a></li>
+          <li><a href="#rtl-support">Consideraciones para idiomas RTL</a></li>
+          <li><a href="#fallback-deteccion">Estrategias de fallback y detección</a></li>
+          <li><a href="#pruebas-validacion">Pruebas y validación</a></li>
+        </ul>
+      </li>
+      <li><a href="#recursos-referencias">Recursos y referencias</a></li>
+    </ol>
+    
+    <div class="progress-tracker">
+      <h3>📊 Progreso de lectura:</h3>
+      <div class="progress-bar">
+        <div class="progress-fill" id="reading-progress"></div>
+      </div>
+      <p class="progress-text">Sección actual: <span id="current-section">Introducción</span></p>
+    </div>
+    </div> <!-- Cierre de toc-content -->
+  </nav>
+  
+  <main>
+    <section id="introduccion-intl">
+      <h2>1. Introducción a Intl</h2>
+      <p>La API <strong>Intl</strong> de JavaScript es un conjunto de objetos y funciones que permiten la <strong>internacionalización</strong> y <strong>localización</strong> de aplicaciones web. Su objetivo principal es facilitar el desarrollo de software que pueda adaptarse fácilmente a diferentes idiomas, regiones y convenciones culturales.</p>
+      
+      <div class="note">
+        <p>La API Intl está soportada de forma nativa en todos los navegadores modernos, lo que la convierte en una excelente opción para internacionalizar aplicaciones web sin dependencias externas.</p>
+      </div>
+      
+      <ul>
+        <li><strong>¿Qué es la internacionalización?</strong><br>
+          Es el proceso de diseñar una aplicación para que pueda ser adaptada a diferentes idiomas y regiones sin cambios en el código fuente. Esto incluye el formato de números, fechas, monedas, y la presentación de textos.</li>
+        <li><strong>Ventajas de usar Intl</strong><br>
+          <ul>
+            <li>Permite mostrar datos en el formato adecuado para cada usuario según su configuración regional.</li>
+            <li>Reduce errores y complejidad al manejar manualmente formatos y traducciones.</li>
+            <li>Mejora la experiencia de usuario en aplicaciones globales.</li>
+            <li>Incluye soporte nativo en la mayoría de los navegadores modernos.</li>
+          </ul>
+        </li>
+      </ul>
+      <p>La API Intl incluye herramientas para formatear números, fechas, monedas, listas, tiempos relativos, comparar cadenas y más, todo de acuerdo a las convenciones locales.</p>
+      
+      <h3>Soporte de navegadores:</h3>
+      <p><a href="#recursos-referencias">Compatibilidad de navegadores</a></p>
+    </section>
+    
+    <section id="formateo-numeros">
+      <h2>2. Formateo de números con Intl.NumberFormat</h2>
+      <p><strong>Intl.NumberFormat</strong> permite formatear números según las convenciones regionales específicas. Es muy útil para mostrar números, porcentajes, monedas y unidades de medida.</p>
+      
+      <div class="note">
+        <p>NumberFormat es especialmente útil cuando trabajas con aplicaciones que manejan datos financieros o estadísticos, ya que garantiza que los números se muestren correctamente según las expectativas culturales del usuario.</p>
+      </div>
+      
+      <h3>Sintaxis básica:</h3>
+      <pre><code>const formatter = new Intl.NumberFormat('es-ES');
+console.log(formatter.format(1234567.89)); // "1.234.567,89"</code></pre>
+      
+      <h3>Opciones de formato principales:</h3>
+      <ul>
+        <li><strong>style</strong>: "decimal" (por defecto), "currency", "percent", "unit"</li>
+        <li><strong>useGrouping</strong>: true/false - para separadores de miles</li>
+        <li><strong>minimumFractionDigits / maximumFractionDigits</strong>: control de decimales</li>
+        <li><strong>notation</strong>: "standard", "scientific", "engineering", "compact"</li>
+        <li><strong>signDisplay</strong>: "auto", "always", "never", "exceptZero"</li>
+      </ul>
+      
+      <h3>Ejemplos prácticos:</h3>
+      <details>
+        <summary>Ver ejemplos de código</summary>
+        <pre><code>// Números decimales con separadores
+const numberFormat = new Intl.NumberFormat('es-ES');
+console.log(numberFormat.format(1234567.89)); // "1.234.567,89"
+
+// Porcentajes
+const percentFormat = new Intl.NumberFormat('es-ES', { style: 'percent' });
+console.log(percentFormat.format(0.75)); // "75 %"
+
+// Notación compacta
+const compactFormat = new Intl.NumberFormat('es-ES', { notation: 'compact' });
+console.log(compactFormat.format(1234567)); // "1,2 M"
+
+// Control de decimales
+const preciseFormat = new Intl.NumberFormat('es-ES', { 
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 4 
+});
+console.log(preciseFormat.format(1234.5)); // "1.234,50"</code></pre>
+      </details>
+      
+      <h3>Opciones avanzadas de redondeo:</h3>
+      <ul>
+        <li><strong>roundingMode</strong>: "ceil", "floor", "expand", "trunc", "halfCeil", "halfFloor", "halfExpand", "halfTrunc", "halfEven"</li>
+        <li><strong>roundingPriority</strong>: "auto", "morePrecision", "lessPrecision"</li>
+        <li><strong>trailingZeroDisplay</strong>: "auto", "stripIfInteger"</li>
+      </ul>
+      
+      <div id="number-format-demo"></div>
+    </section>
+    
+    <section id="formateo-fechas">
+      <h2>3. Formateo de fechas y horas con Intl.DateTimeFormat</h2>
+      <p><strong>Intl.DateTimeFormat</strong> permite formatear fechas y horas según las convenciones culturales específicas de cada región. Es esencial para mostrar información temporal de manera apropiada para cada usuario.</p>
+      
+      <div class="note">
+        <p>A partir de 2024, se recomienda usar la nueva API Temporal junto con DateTimeFormat para un manejo más preciso y moderno de fechas. Temporal ofrece mejor inmutabilidad y claridad conceptual que el objeto Date tradicional.</p>
+      </div>
+      
+      <h3>Sintaxis básica:</h3>
+      <pre><code>// Usando Date (tradicional)
+const formatter = new Intl.DateTimeFormat('es-ES');
+const date = new Date('2024-12-25T15:30:00');
+console.log(formatter.format(date)); // "25/12/2024"
+
+// Usando Temporal (moderno - recomendado)
+const formatterTemporal = new Intl.DateTimeFormat('es-ES');
+const plainDate = Temporal.PlainDate.from('2024-12-25');
+console.log(formatterTemporal.format(plainDate)); // "25/12/2024"
+
+const plainDateTime = Temporal.PlainDateTime.from('2024-12-25T15:30:00');
+console.log(formatterTemporal.format(plainDateTime)); // "25/12/2024, 15:30"</code></pre>
+      
+      <h3>Opciones de formato principales:</h3>
+      <ul>
+        <li><strong>dateStyle</strong>: "full", "long", "medium", "short" - estilo general de fecha</li>
+        <li><strong>timeStyle</strong>: "full", "long", "medium", "short" - estilo general de hora</li>
+        <li><strong>year</strong>: "numeric", "2-digit"</li>
+        <li><strong>month</strong>: "numeric", "2-digit", "long", "short", "narrow"</li>
+        <li><strong>day</strong>: "numeric", "2-digit"</li>
+        <li><strong>weekday</strong>: "long", "short", "narrow"</li>
+        <li><strong>hour, minute, second</strong>: "numeric", "2-digit"</li>
+        <li><strong>timeZone</strong>: "America/Mexico_City", "Europe/Madrid", etc.</li>
+        <li><strong>hour12</strong>: true/false - formato 12/24 horas</li>
+      </ul>
+      
+      <h3>Ejemplos prácticos:</h3>
+      <details>
+        <summary>Ver ejemplos de código</summary>
+        <pre><code>// Usando Date (tradicional)
+const date = new Date('2024-12-25T15:30:45');
+
+// Estilos predefinidos
+const fullDate = new Intl.DateTimeFormat('es-ES', { dateStyle: 'full' });
+console.log(fullDate.format(date)); // "miércoles, 25 de diciembre de 2024"
+
+// Usando Temporal (moderno - recomendado)
+const plainDateTime = Temporal.PlainDateTime.from('2024-12-25T15:30:45');
+
+// Estilos predefinidos con Temporal
+const fullDateTemporal = new Intl.DateTimeFormat('es-ES', { dateStyle: 'full' });
+console.log(fullDateTemporal.format(plainDateTime)); // "miércoles, 25 de diciembre de 2024"
+
+const shortTime = new Intl.DateTimeFormat('es-ES', { timeStyle: 'short' });
+console.log(shortTime.format(plainDateTime)); // "15:30"
+
+// Formato personalizado con Temporal
+const customFormat = new Intl.DateTimeFormat('es-ES', {
+  weekday: 'long',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit'
+});
+console.log(customFormat.format(plainDateTime)); // "miércoles, 25 de diciembre de 2024, 15:30"
+
+// Temporal con zonas horarias
+const zonedDateTime = Temporal.ZonedDateTime.from('2024-12-25T15:30:45[Europe/Madrid]');
+const tokyoTime = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo',
+  dateStyle: 'short',
+  timeStyle: 'medium'
+});
+console.log(tokyoTime.format(zonedDateTime)); // "2024/12/26 0:30:45"
+
+// Comparación Date vs Temporal
+console.log('=== Date vs Temporal ===');
+const dateObj = new Date('2024-12-25T15:30:45');
+const temporalObj = Temporal.PlainDateTime.from('2024-12-25T15:30:45');
+
+const formatter = new Intl.DateTimeFormat('es-ES', { 
+  dateStyle: 'long', 
+  timeStyle: 'short' 
+});
+
+console.log('Date:', formatter.format(dateObj));
+console.log('Temporal:', formatter.format(temporalObj));</code></pre>
+      </details>
+      
+      <details>
+        <summary>Ver más ejemplos con Temporal API</summary>
+        <pre><code>// Diferentes tipos de Temporal
+const plainDate = Temporal.PlainDate.from('2024-12-25');
+const plainTime = Temporal.PlainTime.from('15:30:45');
+const plainDateTime = Temporal.PlainDateTime.from('2024-12-25T15:30:45');
+const instant = Temporal.Instant.from('2024-12-25T15:30:45Z');
+const zonedDateTime = Temporal.ZonedDateTime.from('2024-12-25T15:30:45[Europe/Madrid]');
+
+// Formatear solo fecha
+const dateFormatter = new Intl.DateTimeFormat('es-ES', { dateStyle: 'full' });
+console.log(dateFormatter.format(plainDate)); // "miércoles, 25 de diciembre de 2024"
+
+// Formatear solo hora
+const timeFormatter = new Intl.DateTimeFormat('es-ES', { timeStyle: 'medium' });
+console.log(timeFormatter.format(plainTime)); // "15:30:45"
+
+// Formatear fecha y hora completa
+const dateTimeFormatter = new Intl.DateTimeFormat('es-ES', {
+  dateStyle: 'long',
+  timeStyle: 'short'
+});
+console.log(dateTimeFormatter.format(plainDateTime)); // "25 de diciembre de 2024, 15:30"
+
+// Trabajar con instantes (UTC)
+const instantFormatter = new Intl.DateTimeFormat('es-ES', {
+  timeZone: 'Europe/Madrid',
+  dateStyle: 'short',
+  timeStyle: 'medium'
+});
+console.log(instantFormatter.format(instant)); // "25/12/2024, 16:30:45"
+
+// Formatear con zona horaria específica
+const zonedFormatter = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York',
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZoneName: 'short'
+});
+console.log(zonedFormatter.format(zonedDateTime)); // "Wednesday, December 25, 10:30 AM EST"
+
+// Operaciones con Temporal + formateo
+const today = Temporal.Now.plainDateISO();
+const nextWeek = today.add({ days: 7 });
+const dateRangeFormatter = new Intl.DateTimeFormat('es-ES', { 
+  dateStyle: 'medium' 
+});
+
+console.log('Hoy:', dateRangeFormatter.format(today));
+console.log('Próxima semana:', dateRangeFormatter.format(nextWeek));
+
+// Formatear rangos con formatRange (experimental)
+try {
+  const rangeFormatter = new Intl.DateTimeFormat('es-ES', {
+    dateStyle: 'short'
+  });
+  console.log('Rango:', rangeFormatter.formatRange(today, nextWeek));
+} catch (e) {
+  console.log('formatRange no soportado en este navegador');
+}</code></pre>
+      </details>
+      
+      <h3>Opciones avanzadas:</h3>
+      <ul>
+        <li><strong>calendar</strong>: "gregory", "buddhist", "japanese", "islamic" - diferentes calendarios</li>
+        <li><strong>dayPeriod</strong>: "narrow", "short", "long" - AM/PM extendido</li>
+        <li><strong>fractionalSecondDigits</strong>: 1-3 - dígitos de fracciones de segundo</li>
+        <li><strong>formatRange()</strong>: para formatear rangos de fechas</li>
+      </ul>
+      
+      <h3 id="calendarios-soportados">Calendarios Soportados:</h3>
+      <p>La API Intl soporta múltiples sistemas de calendario para diferentes culturas y regiones. Estos calendarios se pueden especificar usando la opción <code>calendar</code> en <code>Intl.DateTimeFormat</code>.</p>
+      
+      <details>
+        <summary>Ver lista completa de calendarios soportados</summary>
+        <div class="calendar-grid">
+          <h4>📅 Calendarios Principales:</h4>
+          <ul>
+            <li><strong>gregory</strong> - Calendario Gregoriano (occidental, por defecto)</li>
+            <li><strong>buddhist</strong> - Calendario Budista (tailandés)</li>
+            <li><strong>chinese</strong> - Calendario Chino Tradicional</li>
+            <li><strong>coptic</strong> - Calendario Copto (egipcio)</li>
+            <li><strong>dangi</strong> - Calendario Coreano Tradicional</li>
+            <li><strong>ethioaa</strong> - Calendario Etíope (Amete Alem)</li>
+            <li><strong>ethiopic</strong> - Calendario Etíope (Amete Mihret)</li>
+            <li><strong>hebrew</strong> - Calendario Hebreo</li>
+            <li><strong>indian</strong> - Calendario Nacional Indio</li>
+            <li><strong>islamic</strong> - Calendario Islámico (lunar)</li>
+            <li><strong>islamic-umalqura</strong> - Calendario Islámico (Umm al-Qura)</li>
+            <li><strong>islamic-tbla</strong> - Calendario Islámico (base tabular)</li>
+            <li><strong>islamic-civil</strong> - Calendario Islámico Civil</li>
+            <li><strong>islamic-rgsa</strong> - Calendario Islámico (Arabia Saudí)</li>
+            <li><strong>iso8601</strong> - Calendario ISO 8601</li>
+            <li><strong>japanese</strong> - Calendario Japonés Imperial</li>
+            <li><strong>persian</strong> - Calendario Persa (Solar Hijri)</li>
+            <li><strong>roc</strong> - Calendario de la República de China (Minguo)</li>
+          </ul>
+          
+          <h4>🌍 Calendarios por Región:</h4>
+          <table class="calendar-table">
+            <thead>
+              <tr>
+                <th>Región/Cultura</th>
+                <th>Calendario</th>
+                <th>Código</th>
+                <th>Características</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Occidental</td>
+                <td>Gregoriano</td>
+                <td><code>gregory</code></td>
+                <td>Calendario solar estándar, 365/366 días</td>
+              </tr>
+              <tr>
+                <td>Tailandia</td>
+                <td>Budista</td>
+                <td><code>buddhist</code></td>
+                <td>Era budista (543 años adelante del gregoriano)</td>
+              </tr>
+              <tr>
+                <td>China</td>
+                <td>Chino</td>
+                <td><code>chinese</code></td>
+                <td>Calendario lunisolar tradicional</td>
+              </tr>
+              <tr>
+                <td>Japón</td>
+                <td>Japonés</td>
+                <td><code>japanese</code></td>
+                <td>Eras imperiales (Reiwa, Heisei, Showa, etc.)</td>
+              </tr>
+              <tr>
+                <td>Mundo Árabe</td>
+                <td>Islámico</td>
+                <td><code>islamic</code></td>
+                <td>Calendario lunar, 354/355 días</td>
+              </tr>
+              <tr>
+                <td>Arabia Saudí</td>
+                <td>Umm al-Qura</td>
+                <td><code>islamic-umalqura</code></td>
+                <td>Calendario oficial de Arabia Saudí</td>
+              </tr>
+              <tr>
+                <td>Israel</td>
+                <td>Hebreo</td>
+                <td><code>hebrew</code></td>
+                <td>Calendario lunisolar judío</td>
+              </tr>
+              <tr>
+                <td>Irán</td>
+                <td>Persa</td>
+                <td><code>persian</code></td>
+                <td>Solar Hijri, muy preciso astronómicamente</td>
+              </tr>
+              <tr>
+                <td>India</td>
+                <td>Nacional Indio</td>
+                <td><code>indian</code></td>
+                <td>Calendario Saka, oficial en India</td>
+              </tr>
+              <tr>
+                <td>Etiopía</td>
+                <td>Etíope</td>
+                <td><code>ethiopic</code></td>
+                <td>13 meses, 7-8 años atrás del gregoriano</td>
+              </tr>
+              <tr>
+                <td>Corea</td>
+                <td>Dangi</td>
+                <td><code>dangi</code></td>
+                <td>Calendario lunisolar coreano tradicional</td>
+              </tr>
+              <tr>
+                <td>Egipto Copto</td>
+                <td>Copto</td>
+                <td><code>coptic</code></td>
+                <td>Basado en el calendario egipcio antiguo</td>
+              </tr>
+              <tr>
+                <td>Taiwán</td>
+                <td>República de China</td>
+                <td><code>roc</code></td>
+                <td>Era Minguo (desde 1912)</td>
+              </tr>
+              <tr>
+                <td>Internacional</td>
+                <td>ISO 8601</td>
+                <td><code>iso8601</code></td>
+                <td>Estándar internacional de fechas</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        
+        <h4>💻 Ejemplos de uso:</h4>
+        <pre><code>// Calendario Budista (Tailandia)
+const buddhistFormatter = new Intl.DateTimeFormat('th-TH', {
+  calendar: 'buddhist',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric'
+});
+console.log(buddhistFormatter.format(new Date())); // "25 ธันวาคม พ.ศ. 2567"
+
+// Calendario Japonés (Eras Imperiales)
+const japaneseFormatter = new Intl.DateTimeFormat('ja-JP', {
+  calendar: 'japanese',
+  era: 'long',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric'
+});
+console.log(japaneseFormatter.format(new Date())); // "令和6年12月25日"
+
+// Calendario Islámico
+const islamicFormatter = new Intl.DateTimeFormat('ar-SA', {
+  calendar: 'islamic',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric'
+});
+console.log(islamicFormatter.format(new Date())); // "٢٣ جمادى الآخرة ١٤٤٦"
+
+// Calendario Hebreo
+const hebrewFormatter = new Intl.DateTimeFormat('he-IL', {
+  calendar: 'hebrew',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric'
+});
+console.log(hebrewFormatter.format(new Date())); // "כ״ד בכסלו ה׳תשפ״ה"
+
+// Calendario Persa (Iranio)
+const persianFormatter = new Intl.DateTimeFormat('fa-IR', {
+  calendar: 'persian',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric'
+});
+console.log(persianFormatter.format(new Date())); // "۴ دی ۱۴۰۳"
+
+// Calendario Chino
+const chineseFormatter = new Intl.DateTimeFormat('zh-CN', {
+  calendar: 'chinese',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric'
+});
+console.log(chineseFormatter.format(new Date())); // "甲辰年十一月廿五"</code></pre>
+        
+        <div class="note">
+          <p><strong>Compatibilidad:</strong> El soporte para calendarios específicos puede variar entre navegadores. Siempre es recomendable probar en diferentes entornos. Para obtener la lista de calendarios soportados en el navegador actual, usa: <code>Intl.supportedValuesOf('calendar')</code></p>
+        </div>
+      </details>
+      
+      <h3>Nota sobre Temporal API:</h3>
+      <p><strong>Temporal</strong> es la API moderna de JavaScript para fechas y horas que eventualmente reemplazará a <code>Date</code>. Ofrece mejor precisión, inmutabilidad y manejo de zonas horarias. Aunque aún está en desarrollo, ya es compatible con <code>Intl.DateTimeFormat</code>.</p>
+      
+      <div id="datetime-format-demo"></div>
+      
+      <div class="note">
+        <p><strong>Estado de Temporal API:</strong> <span id="temporal-status">Verificando soporte...</span> 
+        El demo usa automáticamente Temporal si está disponible, o Date como fallback.</p>
+      </div>
+    </section>
+    
+    <section id="formateo-monedas">
+      <h2>4. Formateo de monedas</h2>
+      <p>El formateo de monedas es una aplicación especializada de <strong>Intl.NumberFormat</strong> con <code>style: "currency"</code>. Es esencial para aplicaciones financieras y e-commerce que manejan múltiples monedas.</p>
+      
+      <div class="note">
+        <p>El formateo correcto de monedas no solo incluye el símbolo, sino también las convenciones regionales como la posición del símbolo, separadores decimales y reglas de redondeo específicas de cada moneda.</p>
+      </div>
+      
+      <h3>Sintaxis básica:</h3>
+      <pre><code>const formatter = new Intl.NumberFormat('es-ES', {
+  style: 'currency',
+  currency: 'EUR'
+});
+console.log(formatter.format(1234.56)); // "1.234,56 €"</code></pre>
+      
+      <h3>Opciones específicas para monedas:</h3>
+      <ul>
+        <li><strong>currency</strong>: Código ISO 4217 de 3 letras (ej. "USD", "EUR", "JPY", "GBP")</li>
+        <li><strong>currencyDisplay</strong>: 
+          <ul>
+            <li>"symbol" (por defecto): €, $, ¥</li>
+            <li>"code": EUR, USD, JPY</li>
+            <li>"name": euro, dólar estadounidense, yen</li>
+            <li>"narrowSymbol": versión estrecha del símbolo</li>
+          </ul>
+        </li>
+        <li><strong>currencySign</strong>:
+          <ul>
+            <li>"standard" (por defecto): formato normal</li>
+            <li>"accounting": formato contable (paréntesis para negativos)</li>
+          </ul>
+        </li>
+      </ul>
+      
+      <h3>Ejemplos prácticos:</h3>
+      <details>
+        <summary>Ver ejemplos de código</summary>
+        <pre><code>// Diferentes monedas
+const eur = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const jpy = new Intl.NumberFormat('ja-JP', { style: 'currency', currency: 'JPY' });
+
+console.log(eur.format(1234.56)); // "1.234,56 €"
+console.log(usd.format(1234.56)); // "$1,234.56"
+console.log(jpy.format(1234.56)); // "¥1,235" (JPY no usa decimales)
+
+// Diferentes tipos de visualización
+const amount = 1234.56;
+const locale = 'es-ES';
+const currency = 'EUR';
+
+const symbol = new Intl.NumberFormat(locale, { 
+  style: 'currency', 
+  currency: currency,
+  currencyDisplay: 'symbol' 
+});
+const code = new Intl.NumberFormat(locale, { 
+  style: 'currency', 
+  currency: currency,
+  currencyDisplay: 'code' 
+});
+const name = new Intl.NumberFormat(locale, { 
+  style: 'currency', 
+  currency: currency,
+  currencyDisplay: 'name' 
+});
+
+console.log(symbol.format(amount)); // "1.234,56 €"
+console.log(code.format(amount));   // "1.234,56 EUR"
+console.log(name.format(amount));   // "1.234,56 euros"
+
+// Formato contable vs estándar
+const accounting = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  currencySign: 'accounting'
+});
+const standard = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  currencySign: 'standard'
+});
+
+console.log(standard.format(-1234.56));   // "-$1,234.56"
+console.log(accounting.format(-1234.56)); // "($1,234.56)"
+
+// Control de precisión
+const precise = new Intl.NumberFormat('es-ES', {
+  style: 'currency',
+  currency: 'EUR',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 4
+});
+
+console.log(precise.format(1234.5));    // "1.234,50 €"
+console.log(precise.format(1234.5678)); // "1.234,5678 €"</code></pre>
+      </details>
+      
+      <details>
+        <summary>Ver ejemplos con diferentes locales</summary>
+        <pre><code>// Misma moneda, diferentes locales
+const amount = 1234567.89;
+const currency = 'USD';
+
+const enUS = new Intl.NumberFormat('en-US', { style: 'currency', currency });
+const deDE = new Intl.NumberFormat('de-DE', { style: 'currency', currency });
+const frFR = new Intl.NumberFormat('fr-FR', { style: 'currency', currency });
+const jaJP = new Intl.NumberFormat('ja-JP', { style: 'currency', currency });
+
+console.log('Estados Unidos:', enUS.format(amount)); // "$1,234,567.89"
+console.log('Alemania:', deDE.format(amount));       // "1.234.567,89 $"
+console.log('Francia:', frFR.format(amount));        // "1 234 567,89 $US"
+console.log('Japón:', jaJP.format(amount));          // "$1,234,567.89"
+
+// Monedas sin decimales
+const krw = new Intl.NumberFormat('ko-KR', { style: 'currency', currency: 'KRW' });
+const clp = new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' });
+
+console.log(krw.format(1234.56)); // "₩1,235"
+console.log(clp.format(1234.56)); // "$1.235"
+
+// Criptomonedas (usando unidades personalizadas)
+const btc = new Intl.NumberFormat('en-US', {
+  style: 'decimal',
+  minimumFractionDigits: 8,
+  maximumFractionDigits: 8
+});
+
+console.log('₿' + btc.format(0.00123456)); // "₿0.00123456"</code></pre>
+      </details>
+      
+      <h3>Consejos para aplicaciones financieras:</h3>
+      <ul>
+        <li><strong>Precisión</strong>: Ten cuidado con los cálculos en punto flotante. Usa librerías como decimal.js para operaciones monetarias.</li>
+        <li><strong>Redondeo</strong>: Diferentes monedas tienen reglas de redondeo distintas (ej. JPY no usa decimales).</li>
+        <li><strong>Conversión</strong>: El formateo no incluye conversión de monedas, solo presenta valores formateados.</li>
+        <li><strong>Validación</strong>: Valida siempre los códigos de moneda ISO 4217 antes de formatear.</li>
+      </ul>
+      
+      <div id="currency-format-demo"></div>
+    </section>
+    
+    <section id="localizacion-configuracion">
+      <h2>5. Localización y configuración regional</h2>
+      <p>La localización es el proceso de adaptar una aplicación a una región específica, considerando el idioma, formato de números, fechas, convenciones culturales y más. Los <strong>identificadores de locale</strong> son la base de toda la API Intl.</p>
+      
+      <div class="note">
+        <p>Un locale bien configurado no solo cambia el idioma, sino que adapta completamente la experiencia del usuario a sus expectativas culturales y regionales, desde la dirección del texto hasta los formatos de fecha y moneda.</p>
+      </div>
+      
+      <h3>Estructura de identificadores de locale:</h3>
+      <pre><code>// Formato básico: idioma-región
+'es-ES'    // Español de España
+'es-MX'    // Español de México
+'en-US'    // Inglés de Estados Unidos
+'en-GB'    // Inglés de Reino Unido
+
+// Formato extendido: idioma-script-región-variante
+'zh-Hans-CN'  // Chino simplificado de China
+'zh-Hant-TW'  // Chino tradicional de Taiwán
+'sr-Cyrl-RS'  // Serbio cirílico de Serbia
+'sr-Latn-RS'  // Serbio latino de Serbia</code></pre>
+      
+      <h3>Detección automática de idioma:</h3>
+      <pre><code>// Obtener locale del navegador
+const userLocale = navigator.language || navigator.languages[0];
+console.log(userLocale); // Ej: "es-ES"
+
+// Todas las preferencias del usuario
+const userLocales = navigator.languages;
+console.log(userLocales); // Ej: ["es-ES", "es", "en-US", "en"]
+
+// Usar con fallback
+const formatter = new Intl.NumberFormat(userLocales, {
+  style: 'currency',
+  currency: 'EUR'
+});</code></pre>
+      
+      <h3>LocaleMatcher: Algoritmo de selección:</h3>
+      <ul>
+        <li><strong>"best fit"</strong> (por defecto): El navegador elige el mejor locale disponible</li>
+        <li><strong>"lookup"</strong>: Búsqueda exacta siguiendo el algoritmo RFC 4647</li>
+      </ul>
+      
+      <details>
+        <summary>Ver ejemplos de localeMatcher</summary>
+        <pre><code>// Ejemplo con localeMatcher
+const locales = ['es-MX', 'es-ES', 'en-US'];
+
+// Best fit - el navegador decide
+const bestFit = new Intl.NumberFormat(locales, {
+  localeMatcher: 'best fit',
+  style: 'currency',
+  currency: 'USD'
+});
+
+// Lookup - búsqueda estricta
+const lookup = new Intl.NumberFormat(locales, {
+  localeMatcher: 'lookup',
+  style: 'currency',
+  currency: 'USD'
+});
+
+console.log(bestFit.format(1234.56));
+console.log(lookup.format(1234.56));
+
+// Ver qué locale se seleccionó realmente
+console.log(bestFit.resolvedOptions().locale);
+console.log(lookup.resolvedOptions().locale);</code></pre>
+      </details>
+      
+      <h3>API Intl.Locale (Experimental):</h3>
+      <p>Proporciona herramientas para manipular y analizar identificadores de locale de forma programática.</p>
+      
+      <details>
+        <summary>Ver ejemplos de Intl.Locale</summary>
+        <pre><code>// Crear y manipular locales
+const locale = new Intl.Locale('es-ES', {
+  calendar: 'gregory',
+  numberingSystem: 'latn',
+  timeZone: 'Europe/Madrid'
+});
+
+console.log(locale.language);        // "es"
+console.log(locale.region);          // "ES"
+console.log(locale.calendar);        // "gregory"
+console.log(locale.numberingSystem); // "latn"
+
+// Maximizar locale (agregar información implícita)
+const maxLocale = locale.maximize();
+console.log(maxLocale.toString()); // "es-Latn-ES"
+
+// Minimizar locale (quitar información redundante)
+const minLocale = locale.minimize();
+console.log(minLocale.toString()); // "es"
+
+// Obtener información textual
+const rtl = locale.getTextInfo();
+console.log(rtl.direction); // "ltr" (left-to-right)
+
+// Obtener información de semana
+const weekInfo = locale.getWeekInfo();
+console.log(weekInfo.firstDay);     // 1 (lunes)
+console.log(weekInfo.weekend);      // [6, 7] (sábado, domingo)
+console.log(weekInfo.minimalDays);  // 4</code></pre>
+      </details>
+      
+      <h3>Fallback y estrategias de soporte:</h3>
+      <details>
+        <summary>Ver estrategias de fallback</summary>
+        <pre><code>// Estrategia de fallback en cascada
+function createFormatterWithFallback(preferredLocales, options = {}) {
+  const fallbackLocales = [
+    ...preferredLocales,
+    'es-ES',    // Fallback a español
+    'en-US',    // Fallback a inglés
+    'en'        // Fallback básico
+  ];
+  
+  try {
+    return new Intl.NumberFormat(fallbackLocales, options);
+  } catch (error) {
+    console.warn('Error creando formatter:', error);
+    // Fallback extremo sin locale específico
+    return new Intl.NumberFormat(undefined, options);
+  }
+}
+
+// Uso con detección automática
+const userPreferences = navigator.languages || ['es'];
+const formatter = createFormatterWithFallback(userPreferences, {
+  style: 'currency',
+  currency: 'EUR'
+});
+
+// Verificar soporte de locale
+function isLocaleSupported(locale) {
+  try {
+    const formatter = new Intl.NumberFormat(locale);
+    return formatter.resolvedOptions().locale.startsWith(locale.split('-')[0]);
+  } catch (error) {
+    return false;
+  }
+}
+
+console.log(isLocaleSupported('es-ES')); // true
+console.log(isLocaleSupported('xx-XX')); // false
+
+// Obtener lista de locales soportados
+function getSupportedLocales(locales) {
+  return Intl.NumberFormat.supportedLocalesOf(locales);
+}
+
+const candidateLocales = ['es-ES', 'es-MX', 'fr-FR', 'xx-XX'];
+const supported = getSupportedLocales(candidateLocales);
+console.log(supported); // ['es-ES', 'es-MX', 'fr-FR']</code></pre>
+      </details>
+      
+      <h3>Configuración dinámica de locale:</h3>
+      <details>
+        <summary>Ver ejemplos de configuración dinámica</summary>
+        <pre><code>// Sistema de configuración de locale
+class LocaleManager {
+  constructor(defaultLocale = 'es-ES') {
+    this.currentLocale = defaultLocale;
+    this.formatters = new Map();
+  }
+  
+  setLocale(locale) {
+    this.currentLocale = locale;
+    this.formatters.clear(); // Limpiar cache
+  }
+  
+  getNumberFormatter(options = {}) {
+    const key = JSON.stringify({locale: this.currentLocale, ...options});
+    if (!this.formatters.has(key)) {
+      this.formatters.set(key, 
+        new Intl.NumberFormat(this.currentLocale, options)
+      );
+    }
+    return this.formatters.get(key);
+  }
+  
+  getDateFormatter(options = {}) {
+    const key = JSON.stringify({locale: this.currentLocale, type: 'date', ...options});
+    if (!this.formatters.has(key)) {
+      this.formatters.set(key, 
+        new Intl.DateTimeFormat(this.currentLocale, options)
+      );
+    }
+    return this.formatters.get(key);
+  }
+  
+  formatCurrency(amount, currency = 'EUR') {
+    const formatter = this.getNumberFormatter({
+      style: 'currency',
+      currency: currency
+    });
+    return formatter.format(amount);
+  }
+  
+  formatDate(date, style = 'medium') {
+    const formatter = this.getDateFormatter({
+      dateStyle: style
+    });
+    return formatter.format(date);
+  }
+}
+
+// Uso del sistema
+const localeManager = new LocaleManager();
+
+// Configuración inicial
+console.log(localeManager.formatCurrency(1234.56)); // "1.234,56 €"
+
+// Cambio dinámico
+localeManager.setLocale('en-US');
+console.log(localeManager.formatCurrency(1234.56, 'USD')); // "$1,234.56"
+
+// Cache automático para rendimiento
+console.log(localeManager.formatDate(new Date())); // Usa cache</code></pre>
+      </details>
+      
+      <h3>Consideraciones importantes:</h3>
+      <ul>
+        <li><strong>Rendimiento</strong>: Cachea los formateadores para evitar recrearlos constantemente</li>
+        <li><strong>Fallback</strong>: Siempre proporciona alternativas cuando un locale no esté soportado</li>
+        <li><strong>Detección</strong>: Usa navigator.languages para obtener las preferencias del usuario</li>
+        <li><strong>Flexibilidad</strong>: Permite que los usuarios cambien el locale manualmente</li>
+        <li><strong>Validación</strong>: Verifica el soporte antes de usar un locale específico</li>
+      </ul>
+      
+      <div id="locale-demo"></div>
+    </section>
+    
+    <section id="comparacion-cadenas">
+      <h2>6. Comparación de cadenas con Intl.Collator</h2>
+      <p><strong>Intl.Collator</strong> proporciona comparación de cadenas sensible al idioma y la región. Es esencial para ordenar listas, buscar texto y comparar cadenas de manera culturalmente apropiada.</p>
+      
+      <div class="note">
+        <p>La comparación simple con operadores como < o > no considera las reglas culturales. Por ejemplo, en alemán "ä" debería ordenarse cerca de "a", y en español "ñ" tiene su posición específica en el alfabeto.</p>
+      </div>
+      
+      <h3>Sintaxis básica:</h3>
+      <pre><code>const collator = new Intl.Collator('es-ES');
+
+// Comparar dos cadenas
+console.log(collator.compare('a', 'b')); // -1 (a < b)
+console.log(collator.compare('b', 'a')); // 1 (b > a)
+console.log(collator.compare('a', 'a')); // 0 (a === a)
+
+// Ordenar un array
+const nombres = ['José', 'Ángel', 'Ñoño', 'Carlos'];
+nombres.sort(collator.compare);
+console.log(nombres); // ['Ángel', 'Carlos', 'José', 'Ñoño']</code></pre>
+      
+      <h3>Opciones de sensibilidad:</h3>
+      <ul>
+        <li><strong>base</strong>: Solo diferencias en letras base (a ≠ b, pero a = á = A)</li>
+        <li><strong>accent</strong>: Diferencias en base + acentos (a ≠ á, pero a = A)</li>
+        <li><strong>case</strong>: Diferencias en base + mayúsculas (a ≠ A, pero a = á)</li>
+        <li><strong>variant</strong>: Todas las diferencias (a ≠ á ≠ A ≠ Á)</li>
+      </ul>
+      
+      <details>
+        <summary>Ver ejemplos de sensibilidad</summary>
+        <pre><code>// Diferentes niveles de sensibilidad
+const texto1 = 'café';
+const texto2 = 'Cafe';
+const texto3 = 'CAFÉ';
+
+// Base: ignora acentos y mayúsculas
+const base = new Intl.Collator('es-ES', { sensitivity: 'base' });
+console.log(base.compare(texto1, texto2)); // 0 (iguales)
+console.log(base.compare(texto1, texto3)); // 0 (iguales)
+
+// Accent: considera acentos, ignora mayúsculas
+const accent = new Intl.Collator('es-ES', { sensitivity: 'accent' });
+console.log(accent.compare(texto1, texto2)); // 1 (diferentes por acento)
+console.log(accent.compare(texto1, 'Café')); // 0 (iguales)
+
+// Case: considera mayúsculas, ignora acentos
+const caseS = new Intl.Collator('es-ES', { sensitivity: 'case' });
+console.log(caseS.compare(texto1, texto2)); // 1 (diferentes por mayúscula)
+console.log(caseS.compare(texto1, 'cafe')); // 0 (iguales)
+
+// Variant: considera todo
+const variant = new Intl.Collator('es-ES', { sensitivity: 'variant' });
+console.log(variant.compare(texto1, texto2)); // 1 (diferentes)
+console.log(variant.compare(texto1, texto3)); // 1 (diferentes)
+console.log(variant.compare(texto1, texto1)); // 0 (iguales)</code></pre>
+      </details>
+      
+      <h3>Opciones de uso:</h3>
+      <ul>
+        <li><strong>sort</strong>: Para ordenar listas (comportamiento por defecto)</li>
+        <li><strong>search</strong>: Para buscar texto (más permisivo)</li>
+      </ul>
+      
+      <h3>Opciones adicionales:</h3>
+      <ul>
+        <li><strong>ignorePunctuation</strong>: Ignorar signos de puntuación</li>
+        <li><strong>numeric</strong>: Ordenación numérica ("item2" < "item10")</li>
+        <li><strong>caseFirst</strong>: Prioridad para mayúsculas/minúsculas</li>
+      </ul>
+      
+      <details>
+        <summary>Ver ejemplos de opciones avanzadas</summary>
+        <pre><code>// Ordenación numérica
+const items = ['item10', 'item2', 'item1', 'item20'];
+
+// Sin numeric (ordenación alfabética)
+const alfabetica = new Intl.Collator('es-ES');
+items.sort(alfabetica.compare);
+console.log(items); // ['item1', 'item10', 'item2', 'item20']
+
+// Con numeric (ordenación numérica)
+const numerica = new Intl.Collator('es-ES', { numeric: true });
+items.sort(numerica.compare);
+console.log(items); // ['item1', 'item2', 'item10', 'item20']
+
+// Ignorar puntuación
+const conPuntuacion = ['¡Hola!', 'hola', 'Hola.', 'hola,'];
+const sinPuntuacion = new Intl.Collator('es-ES', { 
+  ignorePunctuation: true,
+  sensitivity: 'base'
+});
+
+console.log(sinPuntuacion.compare('¡Hola!', 'hola')); // 0 (iguales)
+
+// Prioridad de mayúsculas
+const mayusculasPrimero = new Intl.Collator('es-ES', { 
+  caseFirst: 'upper' 
+});
+const minusculasPrimero = new Intl.Collator('es-ES', { 
+  caseFirst: 'lower' 
+});
+
+const mixto = ['apple', 'Apple', 'APPLE'];
+console.log([...mixto].sort(mayusculasPrimero.compare)); // ['APPLE', 'Apple', 'apple']
+console.log([...mixto].sort(minusculasPrimero.compare)); // ['apple', 'Apple', 'APPLE']</code></pre>
+      </details>
+      
+      <h3>Casos de uso prácticos:</h3>
+      <details>
+        <summary>Ver ejemplos de casos de uso</summary>
+        <pre><code>// 1. Búsqueda de texto tolerante
+function buscarTexto(lista, termino) {
+  const buscador = new Intl.Collator('es-ES', {
+    sensitivity: 'base',
+    ignorePunctuation: true,
+    usage: 'search'
+  });
+  
+  return lista.filter(item => 
+    buscador.compare(item.toLowerCase(), termino.toLowerCase()) === 0
+  );
+}
+
+const ciudades = ['Málaga', 'Córdoba', 'Cádiz', 'málaga'];
+console.log(buscarTexto(ciudades, 'malaga')); // ['Málaga', 'málaga']
+
+// 2. Ordenación de nombres con caracteres especiales
+function ordenarNombres(nombres, locale = 'es-ES') {
+  const collator = new Intl.Collator(locale, {
+    sensitivity: 'variant',
+    numeric: true
+  });
+  
+  return [...nombres].sort(collator.compare);
+}
+
+const nombres = ['José María', 'Ñoño', 'Ángel', 'Carlos', 'José Luis'];
+console.log(ordenarNombres(nombres));
+// ['Ángel', 'Carlos', 'José Luis', 'José María', 'Ñoño']
+
+// 3. Comparación entre diferentes idiomas
+const datos = ['Müller', 'Mueller', 'Miller'];
+
+// Alemán - ü y ue pueden ser equivalentes
+const aleman = new Intl.Collator('de-DE', { sensitivity: 'base' });
+console.log(aleman.compare('Müller', 'Mueller')); // Puede ser 0
+
+// Inglés - son diferentes
+const ingles = new Intl.Collator('en-US', { sensitivity: 'base' });
+console.log(ingles.compare('Müller', 'Mueller')); // ≠ 0
+
+// 4. Ordenación de versiones de software
+function ordenarVersiones(versiones) {
+  const collator = new Intl.Collator('en-US', { 
+    numeric: true 
+  });
+  
+  return [...versiones].sort(collator.compare);
+}
+
+const versiones = ['v1.10.0', 'v1.2.0', 'v1.2.10', 'v2.0.0'];
+console.log(ordenarVersiones(versiones));
+// ['v1.2.0', 'v1.2.10', 'v1.10.0', 'v2.0.0']
+
+// 5. Autocompletado inteligente
+function autocompletar(opciones, entrada, limite = 5) {
+  const collator = new Intl.Collator('es-ES', {
+    sensitivity: 'base',
+    ignorePunctuation: true
+  });
+  
+  return opciones
+    .filter(opcion => 
+      opcion.toLowerCase().startsWith(entrada.toLowerCase()) ||
+      collator.compare(
+        opcion.substring(0, entrada.length).toLowerCase(),
+        entrada.toLowerCase()
+      ) === 0
+    )
+    .slice(0, limite);
+}
+
+const paises = ['España', 'Estados Unidos', 'Ëstonia', 'Etiopía'];
+console.log(autocompletar(paises, 'es')); // ['España', 'Estados Unidos', 'Ëstonia']</code></pre>
+      </details>
+      
+      <h3>Consideraciones de rendimiento:</h3>
+      <ul>
+        <li><strong>Reutilización</strong>: Crea el collator una vez y reutilízalo</li>
+        <li><strong>Cache</strong>: Para aplicaciones grandes, cachea los collators</li>
+        <li><strong>Sensibilidad</strong>: Usa el nivel mínimo necesario para tu caso</li>
+        <li><strong>Locale</strong>: Especifica el locale apropiado para mejores resultados</li>
+      </ul>
+      
+      <div id="collator-demo"></div>
+    </section>
+    
+    <section id="pluralizacion">
+      <h2>7. Pluralización con Intl.PluralRules</h2>
+      <p><strong>Intl.PluralRules</strong> determina qué regla de pluralización usar para un número dado según las reglas gramaticales específicas de cada idioma. Es fundamental para crear mensajes que se adapten correctamente a diferentes cantidades.</p>
+      
+      <div class="note">
+        <p>Las reglas de pluralización varían enormemente entre idiomas. Mientras que el español tiene formas singular/plural simples, otros idiomas como el polaco tienen hasta 5 formas diferentes, y algunos como el japonés no distinguen entre singular y plural.</p>
+      </div>
+      
+      <h3>Sintaxis básica:</h3>
+      <pre><code>const pr = new Intl.PluralRules('es-ES');
+
+console.log(pr.select(0));  // "other"
+console.log(pr.select(1));  // "one"
+console.log(pr.select(2));  // "other"
+console.log(pr.select(5));  // "other"
+
+// Ejemplo práctico con mensajes
+function getMessage(count) {
+  const rule = pr.select(count);
+  const messages = {
+    one: `${count} mensaje`,
+    other: `${count} mensajes`
+  };
+  return messages[rule] || messages.other;
+}
+
+console.log(getMessage(1)); // "1 mensaje"
+console.log(getMessage(5)); // "5 mensajes"</code></pre>
+      
+      <h3>Tipos de reglas:</h3>
+      <ul>
+        <li><strong>cardinal</strong>: Para contar elementos (1 libro, 2 libros)</li>
+        <li><strong>ordinal</strong>: Para posiciones ordinales (1º, 2º, 3º)</li>
+      </ul>
+      
+      <h3>Categorías de pluralización:</h3>
+      <ul>
+        <li><strong>zero</strong>: Exactamente cero (algunos idiomas)</li>
+        <li><strong>one</strong>: Singular</li>
+        <li><strong>two</strong>: Dual (algunos idiomas)</li>
+        <li><strong>few</strong>: Pocos (2-4 en algunos idiomas eslavos)</li>
+        <li><strong>many</strong>: Muchos (categoría especial en algunos idiomas)</li>
+        <li><strong>other</strong>: Todo lo demás</li>
+      </ul>
+      
+      <details>
+        <summary>Ver ejemplos en diferentes idiomas</summary>
+        <pre><code>// Español - reglas simples
+const esRules = new Intl.PluralRules('es-ES');
+console.log(esRules.select(0));  // "other"
+console.log(esRules.select(1));  // "one"
+console.log(esRules.select(2));  // "other"
+
+// Inglés - similar al español
+const enRules = new Intl.PluralRules('en-US');
+console.log(enRules.select(0));  // "other"
+console.log(enRules.select(1));  // "one"
+console.log(enRules.select(2));  // "other"
+
+// Polaco - reglas complejas
+const plRules = new Intl.PluralRules('pl');
+console.log(plRules.select(1));   // "one"
+console.log(plRules.select(2));   // "few"
+console.log(plRules.select(3));   // "few"
+console.log(plRules.select(4));   // "few"
+console.log(plRules.select(5));   // "many"
+console.log(plRules.select(12));  // "many"
+console.log(plRules.select(22));  // "few"
+
+// Ruso - también complejo
+const ruRules = new Intl.PluralRules('ru');
+console.log(ruRules.select(1));   // "one"  (1, 21, 31, 41...)
+console.log(ruRules.select(2));   // "few"  (2-4, 22-24, 32-34...)
+console.log(ruRules.select(5));   // "many" (0, 5-20, 25-30, 35-40...)
+
+// Árabe - incluye categoría "two"
+const arRules = new Intl.PluralRules('ar');
+console.log(arRules.select(0));   // "zero"
+console.log(arRules.select(1));   // "one"
+console.log(arRules.select(2));   // "two"
+console.log(arRules.select(3));   // "few"
+console.log(arRules.select(11));  // "many"</code></pre>
+      </details>
+      
+      <h3>Reglas ordinales:</h3>
+      <details>
+        <summary>Ver ejemplos ordinales</summary>
+        <pre><code>// Inglés - ordinales complejos
+const enOrdinal = new Intl.PluralRules('en-US', { type: 'ordinal' });
+console.log(enOrdinal.select(1));   // "one"   → 1st
+console.log(enOrdinal.select(2));   // "two"   → 2nd
+console.log(enOrdinal.select(3));   // "few"   → 3rd
+console.log(enOrdinal.select(4));   // "other" → 4th
+console.log(enOrdinal.select(11));  // "other" → 11th
+console.log(enOrdinal.select(21));  // "one"   → 21st
+console.log(enOrdinal.select(22));  // "two"   → 22nd
+console.log(enOrdinal.select(23));  // "few"   → 23rd
+
+// Función para crear ordinales en inglés
+function formatOrdinal(number, locale = 'en-US') {
+  const ordinalRules = new Intl.PluralRules(locale, { type: 'ordinal' });
+  const rule = ordinalRules.select(number);
+  
+  const suffixes = {
+    one: 'st',
+    two: 'nd',
+    few: 'rd',
+    other: 'th'
+  };
+  
+  return number + suffixes[rule];
+}
+
+console.log(formatOrdinal(1));   // "1st"
+console.log(formatOrdinal(22));  // "22nd"
+console.log(formatOrdinal(103)); // "103rd"
+
+// Español - ordinales más simples
+const esOrdinal = new Intl.PluralRules('es-ES', { type: 'ordinal' });
+console.log(esOrdinal.select(1));  // "other" → 1º
+console.log(esOrdinal.select(2));  // "other" → 2º
+console.log(esOrdinal.select(3));  // "other" → 3º</code></pre>
+      </details>
+      
+      <h3>Casos de uso prácticos:</h3>
+      <details>
+        <summary>Ver sistemas de mensajes</summary>
+        <pre><code>// Sistema de mensajes internacionalizado
+class MessageSystem {
+  constructor(locale) {
+    this.locale = locale;
+    this.cardinalRules = new Intl.PluralRules(locale, { type: 'cardinal' });
+    this.ordinalRules = new Intl.PluralRules(locale, { type: 'ordinal' });
+    
+    this.messages = {
+      'es-ES': {
+        notifications: {
+          zero: 'No tienes notificaciones',
+          one: 'Tienes ${count} notificación',
+          other: 'Tienes ${count} notificaciones'
+        },
+        files: {
+          zero: 'No hay archivos',
+          one: '${count} archivo',
+          other: '${count} archivos'
+        },
+        position: {
+          other: '${count}º lugar'
+        }
+      },
+      'en-US': {
+        notifications: {
+          zero: 'You have no notifications',
+          one: 'You have ${count} notification',
+          other: 'You have ${count} notifications'
+        },
+        files: {
+          zero: 'No files',
+          one: '${count} file',
+          other: '${count} files'
+        },
+        position: {
+          one: '${count}st place',
+          two: '${count}nd place',
+          few: '${count}rd place',
+          other: '${count}th place'
+        }
+      },
+      'pl': {
+        files: {
+          zero: 'Brak plików',
+          one: '${count} plik',
+          few: '${count} pliki',
+          many: '${count} plików'
+        }
+      }
+    };
+  }
+  
+  getCardinalMessage(key, count) {
+    const rule = this.cardinalRules.select(count);
+    const template = this.messages[this.locale]?.[key]?.[rule] || 
+                    this.messages[this.locale]?.[key]?.other || 
+                    `${count} ${key}`;
+    return template.replace('${count}', count);
+  }
+  
+  getOrdinalMessage(key, count) {
+    const rule = this.ordinalRules.select(count);
+    const template = this.messages[this.locale]?.[key]?.[rule] || 
+                    this.messages[this.locale]?.[key]?.other || 
+                    `${count}`;
+    return template.replace('${count}', count);
+  }
+}
+
+// Uso del sistema
+const esSystem = new MessageSystem('es-ES');
+console.log(esSystem.getCardinalMessage('notifications', 0)); // "No tienes notificaciones"
+console.log(esSystem.getCardinalMessage('notifications', 1)); // "Tienes 1 notificación"
+console.log(esSystem.getCardinalMessage('files', 5));         // "5 archivos"
+
+const enSystem = new MessageSystem('en-US');
+console.log(enSystem.getCardinalMessage('notifications', 1)); // "You have 1 notification"
+console.log(enSystem.getOrdinalMessage('position', 1));       // "1st place"
+console.log(enSystem.getOrdinalMessage('position', 22));      // "22nd place"
+
+const plSystem = new MessageSystem('pl');
+console.log(plSystem.getCardinalMessage('files', 1));  // "1 plik"
+console.log(plSystem.getCardinalMessage('files', 3));  // "3 pliki"
+console.log(plSystem.getCardinalMessage('files', 5));  // "5 plików"</code></pre>
+      </details>
+      
+      <h3>Integración con librerías de i18n:</h3>
+      <details>
+        <summary>Ver ejemplo con React/i18next</summary>
+        <pre><code>// Ejemplo de configuración con i18next
+const i18nextConfig = {
+  resources: {
+    es: {
+      translation: {
+        notifications_zero: "No tienes notificaciones",
+        notifications_one: "Tienes {{count}} notificación",
+        notifications_other: "Tienes {{count}} notificaciones",
+        
+        items_zero: "No hay elementos",
+        items_one: "{{count}} elemento",
+        items_other: "{{count}} elementos"
+      }
+    },
+    en: {
+      translation: {
+        notifications_zero: "You have no notifications",
+        notifications_one: "You have {{count}} notification", 
+        notifications_other: "You have {{count}} notifications",
+        
+        items_zero: "No items",
+        items_one: "{{count}} item",
+        items_other: "{{count}} items"
+      }
+    },
+    pl: {
+      translation: {
+        items_zero: "Brak elementów",
+        items_one: "{{count}} element",
+        items_few: "{{count}} elementy", 
+        items_many: "{{count}} elementów"
+      }
+    }
+  }
+};
+
+// Función helper para obtener la clave correcta
+function getPluralKey(key, count, locale) {
+  const pluralRules = new Intl.PluralRules(locale);
+  const rule = pluralRules.select(count);
+  return `${key}_${rule}`;
+}
+
+// Uso en componente React
+function NotificationBadge({ count }) {
+  const { t, i18n } = useTranslation();
+  const key = getPluralKey('notifications', count, i18n.language);
+  
+  return (
+    <span className="notification-badge">
+      {t(key, { count })}
+    </span>
+  );
+}</code></pre>
+      </details>
+      
+      <h3>Consideraciones importantes:</h3>
+      <ul>
+        <li><strong>Cero especial</strong>: Algunos idiomas tratan el cero de forma especial</li>
+        <li><strong>Números decimales</strong>: Las reglas pueden cambiar con decimales</li>
+        <li><strong>Contexto cultural</strong>: Algunos idiomas tienen reglas según el contexto</li>
+        <li><strong>Rendimiento</strong>: Cachea las instancias de PluralRules para mejor rendimiento</li>
+      </ul>
+      
+      <div id="plural-rules-demo"></div>
+    </section>
+    
+    <section id="segmentacion-texto">
+      <h2>8. Segmentación de texto con Intl.Segmenter</h2>
+      <p><strong>Intl.Segmenter</strong> permite dividir texto en unidades significativas según las reglas específicas de cada idioma: grafemas (caracteres), palabras y oraciones. Es especialmente útil para idiomas complejos donde los límites no son obvios.</p>
+      
+      <div class="note">
+        <p>Intl.Segmenter es relativamente nueva y su soporte en navegadores está creciendo. Es especialmente importante para idiomas como el japonés, chino, tailandés y árabe, donde los espacios no siempre delimitan palabras.</p>
+      </div>
+      
+      <h3>Sintaxis básica:</h3>
+      <pre><code>const segmenter = new Intl.Segmenter('es-ES', { granularity: 'word' });
+
+const text = "Hola, ¿cómo estás?";
+const segments = segmenter.segment(text);
+
+for (const segment of segments) {
+  console.log(segment.segment); // Cada palabra o espacio
+  console.log(segment.isWordLike); // true para palabras reales
+}
+
+// Resultado:
+// "Hola" (isWordLike: true)
+// "," (isWordLike: false)
+// " " (isWordLike: false)
+// "¿" (isWordLike: false)
+// "cómo" (isWordLike: true)
+// " " (isWordLike: false)
+// "estás" (isWordLike: true)
+// "?" (isWordLike: false)</code></pre>
+      
+      <h3>Tipos de granularidad:</h3>
+      <ul>
+        <li><strong>grapheme</strong>: Divide en grafemas (caracteres percibidos por humanos)</li>
+        <li><strong>word</strong>: Divide en palabras y espacios</li>
+        <li><strong>sentence</strong>: Divide en oraciones</li>
+      </ul>
+      
+      <h3>Segmentación por grafemas:</h3>
+      <details>
+        <summary>Ver ejemplos de grafemas</summary>
+        <pre><code>// Útil para emojis complejos y caracteres compuestos
+const graphemeSegmenter = new Intl.Segmenter('es-ES', { granularity: 'grapheme' });
+
+const emojiText = "👨‍👩‍👧‍👦🇪🇸🏳️‍🌈";
+const graphemes = [...graphemeSegmenter.segment(emojiText)];
+
+console.log(graphemes.length); // 3 (no 11 como con .length)
+console.log(graphemes.map(g => g.segment));
+// ["👨‍👩‍👧‍👦", "🇪🇸", "🏳️‍🌈"]
+
+// Caracteres con tildes y diacríticos
+const spanishText = "niña, café, piñón";
+const spanishGraphemes = [...graphemeSegmenter.segment(spanishText)];
+console.log(spanishGraphemes.map(g => g.segment));
+// ["n", "i", "ñ", "a", ",", " ", "c", "a", "f", "é", ",", " ", "p", "i", "ñ", "ó", "n"]
+
+// Comparar con longitud de string normal
+console.log(emojiText.length); // 11 (incorrecto)
+console.log([...graphemeSegmenter.segment(emojiText)].length); // 3 (correcto)
+
+// Función útil para contar caracteres reales
+function countGraphemes(text, locale = 'es-ES') {
+  const segmenter = new Intl.Segmenter(locale, { granularity: 'grapheme' });
+  return [...segmenter.segment(text)].length;
+}
+
+console.log(countGraphemes("👨‍👩‍👧‍👦🇪🇸")); // 2
+console.log(countGraphemes("café")); // 4</code></pre>
+      </details>
+      
+      <h3>Segmentación por palabras:</h3>
+      <details>
+        <summary>Ver ejemplos avanzados de palabras</summary>
+        <pre><code>// Diferentes idiomas tienen reglas diferentes
+const enSegmenter = new Intl.Segmenter('en-US', { granularity: 'word' });
+const esSegmenter = new Intl.Segmenter('es-ES', { granularity: 'word' });
+const jaSegmenter = new Intl.Segmenter('ja-JP', { granularity: 'word' });
+
+// Inglés
+const englishText = "Hello, world! How are you?";
+const englishWords = [...enSegmenter.segment(englishText)]
+  .filter(segment => segment.isWordLike)
+  .map(segment => segment.segment);
+console.log(englishWords); // ["Hello", "world", "How", "are", "you"]
+
+// Español
+const spanishText = "¡Hola mundo! ¿Cómo estás?";
+const spanishWords = [...esSegmenter.segment(spanishText)]
+  .filter(segment => segment.isWordLike)
+  .map(segment => segment.segment);
+console.log(spanishWords); // ["Hola", "mundo", "Cómo", "estás"]
+
+// Japonés (sin espacios entre palabras)
+const japaneseText = "こんにちは世界";
+const japaneseWords = [...jaSegmenter.segment(japaneseText)]
+  .filter(segment => segment.isWordLike)
+  .map(segment => segment.segment);
+console.log(japaneseWords); // ["こんにちは", "世界"]
+
+// Función genérica para extraer palabras
+function extractWords(text, locale = 'es-ES') {
+  const segmenter = new Intl.Segmenter(locale, { granularity: 'word' });
+  return [...segmenter.segment(text)]
+    .filter(segment => segment.isWordLike)
+    .map(segment => segment.segment);
+}
+
+// Ejemplos prácticos
+console.log(extractWords("React.js es fantástico!", 'es-ES'));
+// ["React", "js", "es", "fantástico"]
+
+console.log(extractWords("user@example.com", 'en-US'));
+// ["user", "example", "com"]</code></pre>
+      </details>
+      
+      <h3>Segmentación por oraciones:</h3>
+      <details>
+        <summary>Ver ejemplos de oraciones</summary>
+        <pre><code>const sentenceSegmenter = new Intl.Segmenter('es-ES', { granularity: 'sentence' });
+
+const paragraph = `Hola mundo. Este es un párrafo de ejemplo. ¿Te gusta? ¡Espero que sí! 
+También funciona con múltiples líneas. Dr. Smith trabajó en la empresa. 
+Los números como 3.14 no rompen las oraciones.`;
+
+const sentences = [...sentenceSegmenter.segment(paragraph)]
+  .map(segment => segment.segment.trim())
+  .filter(sentence => sentence.length > 0);
+
+console.log(sentences);
+// [
+//   "Hola mundo.",
+//   "Este es un párrafo de ejemplo.",
+//   "¿Te gusta?",
+//   "¡Espero que sí!",
+//   "También funciona con múltiples líneas.",
+//   "Dr. Smith trabajó en la empresa.",
+//   "Los números como 3.14 no rompen las oraciones."
+// ]
+
+// Casos especiales y abreviaciones
+const complexText = `El Sr. García vive en la Av. Principal 123. 
+Su teléfono es +34 666 777 888. El precio fue €29.99. 
+¿Entendiste? ¡Perfecto!`;
+
+const complexSentences = [...sentenceSegmenter.segment(complexText)]
+  .map(segment => segment.segment.trim())
+  .filter(sentence => sentence.length > 0);
+
+console.log(complexSentences);
+// Maneja correctamente abreviaciones como "Sr." y "Av."
+
+// Función para dividir texto en oraciones
+function splitIntoSentences(text, locale = 'es-ES') {
+  const segmenter = new Intl.Segmenter(locale, { granularity: 'sentence' });
+  return [...segmenter.segment(text)]
+    .map(segment => segment.segment.trim())
+    .filter(sentence => sentence.length > 0);
+}</code></pre>
+      </details>
+      
+      <h3>Casos de uso prácticos:</h3>
+      <details>
+        <summary>Ver aplicaciones reales</summary>
+        <pre><code>// 1. Contador de palabras preciso
+function wordCount(text, locale = 'es-ES') {
+  const segmenter = new Intl.Segmenter(locale, { granularity: 'word' });
+  return [...segmenter.segment(text)]
+    .filter(segment => segment.isWordLike).length;
+}
+
+// 2. Truncar texto por palabras
+function truncateByWords(text, maxWords, locale = 'es-ES') {
+  const segmenter = new Intl.Segmenter(locale, { granularity: 'word' });
+  const segments = [...segmenter.segment(text)];
+  
+  let wordCount = 0;
+  let result = '';
+  
+  for (const segment of segments) {
+    if (segment.isWordLike) {
+      wordCount++;
+      if (wordCount > maxWords) {
+        result += '...';
+        break;
+      }
+    }
+    result += segment.segment;
+  }
+  
+  return result;
+}
+
+console.log(truncateByWords("Este es un texto muy largo que necesita ser truncado", 5));
+// "Este es un texto muy..."
+
+// 3. Resaltado de texto para búsqueda
+function highlightSearchTerm(text, searchTerm, locale = 'es-ES') {
+  const segmenter = new Intl.Segmenter(locale, { granularity: 'word' });
+  const segments = [...segmenter.segment(text)];
+  
+  return segments.map(segment => {
+    if (segment.isWordLike && 
+        segment.segment.toLowerCase().includes(searchTerm.toLowerCase())) {
+      return `<mark>${segment.segment}</mark>`;
+    }
+    return segment.segment;
+  }).join('');
+}
+
+// 4. Análisis de legibilidad básico
+function readabilityAnalysis(text, locale = 'es-ES') {
+  const wordSegmenter = new Intl.Segmenter(locale, { granularity: 'word' });
+  const sentenceSegmenter = new Intl.Segmenter(locale, { granularity: 'sentence' });
+  
+  const words = [...wordSegmenter.segment(text)]
+    .filter(segment => segment.isWordLike);
+  
+  const sentences = [...sentenceSegmenter.segment(text)]
+    .map(segment => segment.segment.trim())
+    .filter(sentence => sentence.length > 0);
+  
+  const avgWordsPerSentence = words.length / sentences.length;
+  const avgCharsPerWord = words.reduce((sum, word) => 
+    sum + word.segment.length, 0) / words.length;
+  
+  return {
+    wordCount: words.length,
+    sentenceCount: sentences.length,
+    avgWordsPerSentence: avgWordsPerSentence.toFixed(2),
+    avgCharsPerWord: avgCharsPerWord.toFixed(2)
+  };
+}
+
+// 5. Generador de extractos inteligentes
+function createSmartExcerpt(text, maxSentences = 2, locale = 'es-ES') {
+  const segmenter = new Intl.Segmenter(locale, { granularity: 'sentence' });
+  const sentences = [...segmenter.segment(text)]
+    .map(segment => segment.segment.trim())
+    .filter(sentence => sentence.length > 0);
+  
+  if (sentences.length <= maxSentences) {
+    return text;
+  }
+  
+  return sentences.slice(0, maxSentences).join(' ') + '...';
+}</code></pre>
+      </details>
+      
+      <h3>Soporte de navegadores y fallbacks:</h3>
+      <details>
+        <summary>Ver estrategias de compatibilidad</summary>
+        <pre><code>// Verificar soporte de Intl.Segmenter
+function hasSegmenterSupport() {
+  return typeof Intl !== 'undefined' && 
+         typeof Intl.Segmenter !== 'undefined';
+}
+
+// Fallback para segmentación de palabras
+function fallbackWordSegmentation(text) {
+  // Método simple para idiomas que usan espacios
+  return text.split(/\s+/).filter(word => word.length > 0);
+}
+
+// Fallback para segmentación de oraciones
+function fallbackSentenceSegmentation(text) {
+  // Método básico usando expresiones regulares
+  return text.split(/[.!?]+/).filter(sentence => sentence.trim().length > 0);
+}
+
+// Función robusta con fallback
+function segmentText(text, granularity = 'word', locale = 'es-ES') {
+  if (hasSegmenterSupport()) {
+    const segmenter = new Intl.Segmenter(locale, { granularity });
+    
+    if (granularity === 'word') {
+      return [...segmenter.segment(text)]
+        .filter(segment => segment.isWordLike)
+        .map(segment => segment.segment);
+    } else if (granularity === 'sentence') {
+      return [...segmenter.segment(text)]
+        .map(segment => segment.segment.trim())
+        .filter(sentence => sentence.length > 0);
+    }
+  } else {
+    // Usar fallbacks
+    console.warn('Intl.Segmenter no soportado, usando fallback');
+    
+    if (granularity === 'word') {
+      return fallbackWordSegmentation(text);
+    } else if (granularity === 'sentence') {
+      return fallbackSentenceSegmentation(text);
+    }
+  }
+  
+  return [text];
+}
+
+// Polyfill recomendado
+// npm install @formatjs/intl-segmenter
+// import '@formatjs/intl-segmenter/polyfill';</code></pre>
+      </details>
+      
+      <h3>Consideraciones importantes:</h3>
+      <ul>
+        <li><strong>Soporte de navegadores</strong>: Relativamente nueva, verificar compatibilidad</li>
+        <li><strong>Rendimiento</strong>: Más lenta que métodos simples como split(), pero más precisa</li>
+        <li><strong>Idiomas complejos</strong>: Especialmente útil para japonés, chino, tailandés, árabe</li>
+        <li><strong>Casos especiales</strong>: Maneja emojis, caracteres compuestos y abreviaciones</li>
+        <li><strong>Memoria</strong>: Los iteradores pueden ser más eficientes que convertir a array</li>
+      </ul>
+      
+      <div id="segmenter-demo"></div>
+    </section>
+    
+    <section id="formateo-listas">
+      <h2>9. Formateo de listas con Intl.ListFormat</h2>
+      <p><strong>Intl.ListFormat</strong> permite formatear listas de elementos de acuerdo a las convenciones del idioma, manejando automáticamente las conjunciones (y), disyunciones (o) y listas de unidades con el formato apropiado para cada locale.</p>
+      
+      <div class="note">
+        <p>Intl.ListFormat maneja automáticamente las diferencias culturales en el formateo de listas. Por ejemplo, el inglés usa "A, B, and C" mientras que algunos dialectos prefieren "A, B and C" sin la coma Oxford.</p>
+      </div>
+      
+      <h3>Sintaxis básica:</h3>
+      <pre><code>const listFormatter = new Intl.ListFormat('es-ES', { 
+  style: 'long', 
+  type: 'conjunction' 
+});
+
+const frutas = ['manzana', 'naranja', 'plátano'];
+console.log(listFormatter.format(frutas)); // "manzana, naranja y plátano"
+
+// En inglés
+const enFormatter = new Intl.ListFormat('en-US', { 
+  style: 'long', 
+  type: 'conjunction' 
+});
+console.log(enFormatter.format(frutas)); // "manzana, naranja, and plátano"</code></pre>
+      
+      <h3>Tipos de listas:</h3>
+      <ul>
+        <li><strong>conjunction</strong>: Une elementos con "y" (and) - "A, B y C"</li>
+        <li><strong>disjunction</strong>: Une elementos con "o" (or) - "A, B o C"</li>
+        <li><strong>unit</strong>: Para listas de unidades - "A, B, C" (sin conjunción final)</li>
+      </ul>
+      
+      <h3>Estilos de formato:</h3>
+      <ul>
+        <li><strong>long</strong>: Formato completo - "A, B y C"</li>
+        <li><strong>short</strong>: Formato abreviado - "A, B y C" (similar a long en muchos idiomas)</li>
+        <li><strong>narrow</strong>: Formato más compacto - "A, B, C" (puede omitir conjunciones)</li>
+      </ul>
+      
+      <h3>Ejemplos por tipo:</h3>
+      <details>
+        <summary>Ver ejemplos de conjunction (y)</summary>
+        <pre><code>const elementos = ['React', 'Vue', 'Angular'];
+
+// Español
+const esConjunction = new Intl.ListFormat('es-ES', { type: 'conjunction' });
+console.log(esConjunction.format(elementos)); // "React, Vue y Angular"
+
+// Inglés
+const enConjunction = new Intl.ListFormat('en-US', { type: 'conjunction' });
+console.log(enConjunction.format(elementos)); // "React, Vue, and Angular"
+
+// Francés
+const frConjunction = new Intl.ListFormat('fr-FR', { type: 'conjunction' });
+console.log(frConjunction.format(elementos)); // "React, Vue et Angular"
+
+// Alemán
+const deConjunction = new Intl.ListFormat('de-DE', { type: 'conjunction' });
+console.log(deConjunction.format(elementos)); // "React, Vue und Angular"
+
+// Casos especiales con diferentes cantidades
+console.log(esConjunction.format(['solo uno'])); // "solo uno"
+console.log(esConjunction.format(['A', 'B'])); // "A y B"
+console.log(esConjunction.format(['A', 'B', 'C', 'D'])); // "A, B, C y D"</code></pre>
+      </details>
+      
+      <details>
+        <summary>Ver ejemplos de disjunction (o)</summary>
+        <pre><code>const opciones = ['té', 'café', 'agua'];
+
+// Español
+const esDisjunction = new Intl.ListFormat('es-ES', { type: 'disjunction' });
+console.log(esDisjunction.format(opciones)); // "té, café o agua"
+
+// Inglés
+const enDisjunction = new Intl.ListFormat('en-US', { type: 'disjunction' });
+console.log(enDisjunction.format(opciones)); // "té, café, or agua"
+
+// Italiano
+const itDisjunction = new Intl.ListFormat('it-IT', { type: 'disjunction' });
+console.log(itDisjunction.format(opciones)); // "té, café o agua"
+
+// Casos de uso prácticos
+const metodosPago = ['tarjeta', 'efectivo', 'transferencia'];
+console.log(esDisjunction.format(metodosPago)); // "tarjeta, efectivo o transferencia"
+
+const diasDisponibles = ['lunes', 'miércoles', 'viernes'];
+console.log(esDisjunction.format(diasDisponibles)); // "lunes, miércoles o viernes"</code></pre>
+      </details>
+      
+      <details>
+        <summary>Ver ejemplos de unit (unidades)</summary>
+        <pre><code>const medidas = ['5 km', '3 horas', '2 minutos'];
+
+// Español
+const esUnit = new Intl.ListFormat('es-ES', { type: 'unit' });
+console.log(esUnit.format(medidas)); // "5 km, 3 horas, 2 minutos"
+
+// Inglés
+const enUnit = new Intl.ListFormat('en-US', { type: 'unit' });
+console.log(enUnit.format(medidas)); // "5 km, 3 horas, 2 minutos"
+
+// Casos prácticos
+const ingredientes = ['200g harina', '3 huevos', '500ml leche'];
+console.log(esUnit.format(ingredientes)); // "200g harina, 3 huevos, 500ml leche"
+
+const especificaciones = ['8GB RAM', '256GB SSD', 'Intel i7'];
+console.log(enUnit.format(especificaciones)); // "8GB RAM, 256GB SSD, Intel i7"
+
+const coordenadas = ['lat: 40.4168', 'lng: -3.7038', 'alt: 650m'];
+console.log(esUnit.format(coordenadas)); // "lat: 40.4168, lng: -3.7038, alt: 650m"</code></pre>
+      </details>
+      
+      <h3>Comparación de estilos:</h3>
+      <details>
+        <summary>Ver diferencias entre long, short y narrow</summary>
+        <pre><code>const tecnologias = ['HTML', 'CSS', 'JavaScript', 'TypeScript'];
+
+// Español - diferentes estilos
+const esLong = new Intl.ListFormat('es-ES', { style: 'long', type: 'conjunction' });
+const esShort = new Intl.ListFormat('es-ES', { style: 'short', type: 'conjunction' });
+const esNarrow = new Intl.ListFormat('es-ES', { style: 'narrow', type: 'conjunction' });
+
+console.log('Long:', esLong.format(tecnologias)); 
+// "HTML, CSS, JavaScript y TypeScript"
+console.log('Short:', esShort.format(tecnologias)); 
+// "HTML, CSS, JavaScript y TypeScript" (similar a long en español)
+console.log('Narrow:', esNarrow.format(tecnologias)); 
+// "HTML, CSS, JavaScript, TypeScript" (puede omitir 'y')
+
+// Inglés - más diferencias notables
+const enLong = new Intl.ListFormat('en-US', { style: 'long', type: 'conjunction' });
+const enShort = new Intl.ListFormat('en-US', { style: 'short', type: 'conjunction' });
+const enNarrow = new Intl.ListFormat('en-US', { style: 'narrow', type: 'conjunction' });
+
+console.log('Long:', enLong.format(tecnologias)); 
+// "HTML, CSS, JavaScript, and TypeScript"
+console.log('Short:', enShort.format(tecnologias)); 
+// "HTML, CSS, JavaScript, & TypeScript"
+console.log('Narrow:', enNarrow.format(tecnologias)); 
+// "HTML, CSS, JavaScript, TypeScript"
+
+// Disjunction con diferentes estilos
+const colores = ['rojo', 'verde', 'azul'];
+const esDisjLong = new Intl.ListFormat('es-ES', { style: 'long', type: 'disjunction' });
+const esDisjNarrow = new Intl.ListFormat('es-ES', { style: 'narrow', type: 'disjunction' });
+
+console.log('Disjunction Long:', esDisjLong.format(colores)); // "rojo, verde o azul"
+console.log('Disjunction Narrow:', esDisjNarrow.format(colores)); // "rojo, verde, azul"</code></pre>
+      </details>
+      
+      <h3>Casos de uso prácticos:</h3>
+      <details>
+        <summary>Ver aplicaciones reales</summary>
+        <pre><code>// 1. Sistema de notificaciones
+function formatNotificationMessage(users, action, locale = 'es-ES') {
+  const listFormatter = new Intl.ListFormat(locale, { 
+    style: 'long', 
+    type: 'conjunction' 
+  });
+  
+  if (users.length === 1) {
+    return `${users[0]} ${action}`;
+  }
+  
+  return `${listFormatter.format(users)} ${action}`;
+}
+
+console.log(formatNotificationMessage(['Juan'], 'comentó tu publicación'));
+// "Juan comentó tu publicación"
+
+console.log(formatNotificationMessage(['Ana', 'Carlos'], 'les gustó tu foto'));
+// "Ana y Carlos les gustó tu foto"
+
+console.log(formatNotificationMessage(['María', 'Pedro', 'Luis'], 'se unieron al grupo'));
+// "María, Pedro y Luis se unieron al grupo"
+
+// 2. Formulario de selección múltiple
+function formatSelectedOptions(options, locale = 'es-ES') {
+  if (options.length === 0) return 'Ninguna opción seleccionada';
+  
+  const listFormatter = new Intl.ListFormat(locale, { 
+    style: 'long', 
+    type: 'conjunction' 
+  });
+  
+  return `Seleccionaste: ${listFormatter.format(options)}`;
+}
+
+console.log(formatSelectedOptions(['Pizza', 'Hamburguesa']));
+// "Seleccionaste: Pizza y Hamburguesa"
+
+// 3. Lista de errores de validación
+function formatValidationErrors(errors, locale = 'es-ES') {
+  const listFormatter = new Intl.ListFormat(locale, { 
+    style: 'long', 
+    type: 'conjunction' 
+  });
+  
+  const messages = {
+    'es-ES': 'Los siguientes campos son requeridos',
+    'en-US': 'The following fields are required'
+  };
+  
+  const message = messages[locale] || messages['es-ES'];
+  return `${message}: ${listFormatter.format(errors)}`;
+}
+
+console.log(formatValidationErrors(['email', 'contraseña', 'nombre']));
+// "Los siguientes campos son requeridos: email, contraseña y nombre"
+
+// 4. Breadcrumb navigation
+function formatBreadcrumb(path, locale = 'es-ES') {
+  const listFormatter = new Intl.ListFormat(locale, { 
+    style: 'narrow', 
+    type: 'unit' 
+  });
+  
+  return listFormatter.format(path);
+}
+
+console.log(formatBreadcrumb(['Inicio', 'Productos', 'Electrónicos', 'Smartphones']));
+// "Inicio, Productos, Electrónicos, Smartphones"
+
+// 5. Tags o etiquetas
+function formatTags(tags, maxTags = 3, locale = 'es-ES') {
+  const visibleTags = tags.slice(0, maxTags);
+  const remainingCount = tags.length - maxTags;
+  
+  const listFormatter = new Intl.ListFormat(locale, { 
+    style: 'short', 
+    type: 'conjunction' 
+  });
+  
+  let result = listFormatter.format(visibleTags);
+  
+  if (remainingCount > 0) {
+    result += ` y ${remainingCount} más`;
+  }
+  
+  return result;
+}
+
+const allTags = ['javascript', 'react', 'typescript', 'node.js', 'express', 'mongodb'];
+console.log(formatTags(allTags, 3));
+// "javascript, react y typescript y 3 más"
+
+// 6. Autor de artículo múltiple
+function formatAuthors(authors, locale = 'es-ES') {
+  const listFormatter = new Intl.ListFormat(locale, { 
+    style: 'long', 
+    type: 'conjunction' 
+  });
+  
+  const authorTexts = {
+    'es-ES': { 
+      single: 'Por', 
+      multiple: 'Por' 
+    },
+    'en-US': { 
+      single: 'By', 
+      multiple: 'By' 
+    }
+  };
+  
+  const text = authorTexts[locale] || authorTexts['es-ES'];
+  const prefix = authors.length === 1 ? text.single : text.multiple;
+  
+  return `${prefix} ${listFormatter.format(authors)}`;
+}
+
+console.log(formatAuthors(['Dr. García'])); // "Por Dr. García"
+console.log(formatAuthors(['Ana Pérez', 'Carlos López'])); // "Por Ana Pérez y Carlos López"</code></pre>
+      </details>
+      
+      <h3>Método formatToParts():</h3>
+      <details>
+        <summary>Ver análisis detallado de partes</summary>
+        <pre><code>const listFormatter = new Intl.ListFormat('es-ES', { 
+  style: 'long', 
+  type: 'conjunction' 
+});
+
+const elementos = ['A', 'B', 'C'];
+const parts = listFormatter.formatToParts(elementos);
+
+console.log(parts);
+// [
+//   { type: 'element', value: 'A' },
+//   { type: 'literal', value: ', ' },
+//   { type: 'element', value: 'B' },
+//   { type: 'literal', value: ' y ' },
+//   { type: 'element', value: 'C' }
+// ]
+
+// Uso práctico: resaltar elementos
+function formatListWithHighlight(items, highlightClass = 'highlight') {
+  const listFormatter = new Intl.ListFormat('es-ES', { 
+    style: 'long', 
+    type: 'conjunction' 
+  });
+  
+  const parts = listFormatter.formatToParts(items);
+  
+  return parts.map(part => {
+    if (part.type === 'element') {
+      return `<span class="${highlightClass}">${part.value}</span>`;
+    }
+    return part.value;
+  }).join('');
+}
+
+console.log(formatListWithHighlight(['React', 'Vue', 'Angular']));
+// '<span class="highlight">React</span>, <span class="highlight">Vue</span> y <span class="highlight">Angular</span>'
+
+// Análisis de estructura para diferentes cantidades
+function analyzeListStructure(items) {
+  const listFormatter = new Intl.ListFormat('es-ES', { type: 'conjunction' });
+  const parts = listFormatter.formatToParts(items);
+  
+  const elements = parts.filter(part => part.type === 'element');
+  const literals = parts.filter(part => part.type === 'literal');
+  
+  return {
+    totalParts: parts.length,
+    elements: elements.length,
+    literals: literals.length,
+    structure: parts.map(part => `${part.type}: "${part.value}"`).join(' | ')
+  };
+}
+
+console.log('1 elemento:', analyzeListStructure(['A']));
+// { totalParts: 1, elements: 1, literals: 0, structure: 'element: "A"' }
+
+console.log('2 elementos:', analyzeListStructure(['A', 'B']));
+// { totalParts: 3, elements: 2, literals: 1, structure: 'element: "A" | literal: " y " | element: "B"' }
+
+console.log('3 elementos:', analyzeListStructure(['A', 'B', 'C']));
+// { totalParts: 5, elements: 3, literals: 2, structure: 'element: "A" | literal: ", " | element: "B" | literal: " y " | element: "C"' }</code></pre>
+      </details>
+      
+      <h3>Consideraciones importantes:</h3>
+      <ul>
+        <li><strong>Soporte de navegadores</strong>: Bien soportado en navegadores modernos</li>
+        <li><strong>Diferencias culturales</strong>: Cada idioma tiene sus propias convenciones</li>
+        <li><strong>Coma Oxford</strong>: Manejada automáticamente según el locale</li>
+        <li><strong>Performance</strong>: Cachea las instancias para mejor rendimiento</li>
+        <li><strong>Vacío y casos especiales</strong>: Maneja arrays vacíos y elementos únicos correctamente</li>
+      </ul>
+      
+      <div id="list-format-demo"></div>
+    </section>
+
+    <!-- Sección 10: Tiempo Relativo -->
+    <section class="section" id="tiempo-relativo">
+      <h2>10. Uso de Intl.RelativeTimeFormat</h2>
+      
+      <p>El API <code>Intl.RelativeTimeFormat</code> permite formatear valores de tiempo relativos como "hace 3 días", "en 2 semanas", o "ayer" de manera localizada y culturalmente apropiada.</p>
+
+      <div class="note">
+        <p><strong>💡 Información Importante:</strong> Esta API es especialmente útil para interfaces de usuario que muestran timestamps relativos, como redes sociales, sistemas de comentarios o notificaciones.</p>
+      </div>
+
+      <h3>Sintaxis Básica</h3>
+      <pre><code>const rtf = new Intl.RelativeTimeFormat(locale, options);
+const formatted = rtf.format(value, unit);</code></pre>
+
+      <h3>Opciones Principales</h3>
+      <ul>
+        <li><strong>numeric</strong>: "always" (siempre usa números) o "auto" (usa palabras como "ayer", "mañana")</li>
+        <li><strong>style</strong>: "long" (completo), "short" (abreviado), "narrow" (compacto)</li>
+        <li><strong>localeMatcher</strong>: "best fit", "lookup"</li>
+      </ul>
+
+      <h3>Unidades Soportadas</h3>
+      <ul>
+        <li><strong>second</strong>: segundos</li>
+        <li><strong>minute</strong>: minutos</li>
+        <li><strong>hour</strong>: horas</li>
+        <li><strong>day</strong>: días</li>
+        <li><strong>week</strong>: semanas</li>
+        <li><strong>month</strong>: meses</li>
+        <li><strong>quarter</strong>: trimestres</li>
+        <li><strong>year</strong>: años</li>
+      </ul>
+
+      <h3>Ejemplos Básicos</h3>
+      <pre><code>// Configuración en español
+const rtf = new Intl.RelativeTimeFormat('es-ES');
+
+// Pasado (valores negativos)
+rtf.format(-3, 'day');     // "hace 3 días"
+rtf.format(-1, 'week');    // "hace 1 semana"
+rtf.format(-2, 'month');   // "hace 2 meses"
+
+// Futuro (valores positivos)
+rtf.format(1, 'day');      // "en 1 día"
+rtf.format(2, 'hour');     // "en 2 horas"
+rtf.format(5, 'minute');   // "en 5 minutos"</code></pre>
+
+      <h3>Modo Automático vs Numérico</h3>
+      <pre><code>// Modo automático (usa palabras cuando es posible)
+const rtfAuto = new Intl.RelativeTimeFormat('es-ES', { numeric: 'auto' });
+rtfAuto.format(-1, 'day');   // "ayer"
+rtfAuto.format(1, 'day');    // "mañana"
+rtfAuto.format(-2, 'day');   // "hace 2 días"
+
+// Modo siempre numérico
+const rtfAlways = new Intl.RelativeTimeFormat('es-ES', { numeric: 'always' });
+rtfAlways.format(-1, 'day'); // "hace 1 día"
+rtfAlways.format(1, 'day');  // "en 1 día"</code></pre>
+
+      <h3>Diferentes Estilos</h3>
+      <pre><code>const value = -2;
+const unit = 'hour';
+
+// Estilo largo (por defecto)
+const rtfLong = new Intl.RelativeTimeFormat('es-ES', { style: 'long' });
+rtfLong.format(value, unit);   // "hace 2 horas"
+
+// Estilo corto
+const rtfShort = new Intl.RelativeTimeFormat('es-ES', { style: 'short' });
+rtfShort.format(value, unit);  // "hace 2 h"
+
+// Estilo estrecho
+const rtfNarrow = new Intl.RelativeTimeFormat('es-ES', { style: 'narrow' });
+rtfNarrow.format(value, unit); // "hace 2h"</code></pre>
+
+      <h3>Análisis con formatToParts()</h3>
+      <pre><code>const rtf = new Intl.RelativeTimeFormat('es-ES');
+const parts = rtf.formatToParts(-3, 'day');
+
+console.log(parts);
+// [
+//   { type: 'literal', value: 'hace ' },
+//   { type: 'integer', value: '3' },
+//   { type: 'literal', value: ' días' }
+// ]</code></pre>
+
+      <h3>Casos de Uso Prácticos</h3>
+
+      <h4>1. Formateo de Timestamps</h4>
+      <pre><code>function formatRelativeTime(date) {
+  const rtf = new Intl.RelativeTimeFormat('es-ES', { numeric: 'auto' });
+  const now = new Date();
+  const diffInMs = date.getTime() - now.getTime();
+  
+  // Convertir a diferentes unidades
+  const diffInMinutes = Math.round(diffInMs / (1000 * 60));
+  const diffInHours = Math.round(diffInMs / (1000 * 60 * 60));
+  const diffInDays = Math.round(diffInMs / (1000 * 60 * 60 * 24));
+  
+  // Elegir la unidad apropiada
+  if (Math.abs(diffInMinutes) < 60) {
+    return rtf.format(diffInMinutes, 'minute');
+  } else if (Math.abs(diffInHours) < 24) {
+    return rtf.format(diffInHours, 'hour');
+  } else {
+    return rtf.format(diffInDays, 'day');
+  }
+}
+
+// Ejemplos de uso
+const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
+console.log(formatRelativeTime(yesterday)); // "ayer"
+
+const inTwoHours = new Date(Date.now() + 2 * 60 * 60 * 1000);
+console.log(formatRelativeTime(inTwoHours)); // "en 2 horas"</code></pre>
+
+      <h4>2. Componente de Tiempo Relativo</h4>
+      <pre><code>class RelativeTimeComponent {
+  constructor(locale = 'es-ES', options = {}) {
+    this.rtf = new Intl.RelativeTimeFormat(locale, {
+      numeric: 'auto',
+      style: 'long',
+      ...options
+    });
+  }
+  
+  format(timestamp) {
+    const now = Date.now();
+    const diff = timestamp - now;
+    const absDiff = Math.abs(diff);
+    
+    // Definir umbrales
+    const minute = 60 * 1000;
+    const hour = 60 * minute;
+    const day = 24 * hour;
+    const week = 7 * day;
+    const month = 30 * day;
+    const year = 365 * day;
+    
+    if (absDiff < minute) {
+      return this.rtf.format(Math.round(diff / 1000), 'second');
+    } else if (absDiff < hour) {
+      return this.rtf.format(Math.round(diff / minute), 'minute');
+    } else if (absDiff < day) {
+      return this.rtf.format(Math.round(diff / hour), 'hour');
+    } else if (absDiff < week) {
+      return this.rtf.format(Math.round(diff / day), 'day');
+    } else if (absDiff < month) {
+      return this.rtf.format(Math.round(diff / week), 'week');
+    } else if (absDiff < year) {
+      return this.rtf.format(Math.round(diff / month), 'month');
+    } else {
+      return this.rtf.format(Math.round(diff / year), 'year');
+    }
+  }
+}
+
+// Uso del componente
+const relativeTime = new RelativeTimeComponent('es-ES');
+console.log(relativeTime.format(Date.now() - 5000)); // "hace 5 segundos"</code></pre>
+
+      <h3>Comparación entre Idiomas</h3>
+      <pre><code>const value = -2;
+const unit = 'day';
+
+const locales = ['es-ES', 'en-US', 'fr-FR', 'de-DE', 'ja-JP'];
+
+locales.forEach(locale => {
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  console.log(`${locale}: ${rtf.format(value, unit)}`);
+});
+
+// Salida:
+// es-ES: anteayer
+// en-US: 2 days ago
+// fr-FR: avant-hier
+// de-DE: vorgestern
+// ja-JP: 2日前</code></pre>
+
+      <div class="note">
+        <p><strong>Consejo de UX:</strong> En aplicaciones móviles y web, combina RelativeTimeFormat con actualizaciones periódicas para mostrar timestamps que se actualicen automáticamente ("hace 1 minuto" → "hace 2 minutos").</p>
+      </div>
+
+      <h3>Soporte de Navegadores</h3>
+      <pre><code>// Verificar soporte
+function supportsRelativeTimeFormat() {
+  return typeof Intl !== 'undefined' && 
+         typeof Intl.RelativeTimeFormat !== 'undefined';
+}
+
+// Polyfill o fallback
+function formatRelativeTimeWithFallback(value, unit, locale = 'es-ES') {
+  if (supportsRelativeTimeFormat()) {
+    const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+    return rtf.format(value, unit);
+  } else {
+    // Fallback simple
+    const isNegative = value < 0;
+    const absValue = Math.abs(value);
+    const prefix = isNegative ? 'hace ' : 'en ';
+    const suffix = unit === 'day' ? ' días' : ` ${unit}s`;
+    return `${prefix}${absValue}${suffix}`;
+  }
+}</code></pre>
+
+      <!-- Demo Interactivo -->
+      <div id="relative-time-demo" class="demo-section">
+        <!-- El contenido se genera dinámicamente -->
+      </div>
+    </section>
+
+    <!-- Sección 11: APIs Experimentales - Intl.DisplayNames -->
+    <section class="section" id="apis-experimentales">
+      <h2 id="display-names">11. APIs Experimentales y Avanzadas: Intl.DisplayNames</h2>
+      
+      <p>El API <code>Intl.DisplayNames</code> proporciona una forma consistente y localizada de obtener nombres legibles para idiomas, regiones, scripts y monedas. Es especialmente útil para crear interfaces de usuario multiidioma.</p>
+
+      <div class="note">
+        <p><strong>🔬 API Experimental:</strong> Intl.DisplayNames es una API relativamente nueva con buen soporte en navegadores modernos. Ideal para crear selectores de idioma, país y moneda con nombres localizados.</p>
+      </div>
+
+      <h3>Sintaxis Básica</h3>
+      <pre><code>const displayNames = new Intl.DisplayNames(locale, options);
+const name = displayNames.of(code);</code></pre>
+
+      <h3>Tipos de Nombres (type)</h3>
+      <ul>
+        <li><strong>language</strong>: Nombres de idiomas (ej. "es" → "español")</li>
+        <li><strong>region</strong>: Nombres de países/regiones (ej. "US" → "Estados Unidos")</li>
+        <li><strong>script</strong>: Nombres de sistemas de escritura (ej. "Latn" → "latino")</li>
+        <li><strong>currency</strong>: Nombres de monedas (ej. "USD" → "dólar estadounidense")</li>
+        <li><strong>calendar</strong>: Nombres de calendarios (ej. "gregory" → "calendario gregoriano")</li>
+        <li><strong>dateTimeField</strong>: Nombres de campos de fecha/hora (ej. "month" → "mes")</li>
+      </ul>
+
+      <h3>Opciones de Estilo</h3>
+      <ul>
+        <li><strong>long</strong>: Nombres completos (por defecto)</li>
+        <li><strong>short</strong>: Nombres abreviados cuando están disponibles</li>
+        <li><strong>narrow</strong>: Versiones más compactas</li>
+      </ul>
+
+      <h3>Ejemplos por Tipo</h3>
+
+      <h4>1. Nombres de Idiomas</h4>
+      <pre><code>// Español
+const languageNames = new Intl.DisplayNames('es-ES', { type: 'language' });
+console.log(languageNames.of('en'));    // "inglés"
+console.log(languageNames.of('fr'));    // "francés"
+console.log(languageNames.of('de'));    // "alemán"
+console.log(languageNames.of('ja'));    // "japonés"
+console.log(languageNames.of('zh'));    // "chino"
+
+// Inglés
+const englishLanguageNames = new Intl.DisplayNames('en-US', { type: 'language' });
+console.log(englishLanguageNames.of('es')); // "Spanish"
+console.log(englishLanguageNames.of('fr')); // "French"
+console.log(englishLanguageNames.of('de')); // "German"
+
+// Códigos de idioma completos
+console.log(languageNames.of('en-US'));  // "inglés (Estados Unidos)"
+console.log(languageNames.of('pt-BR'));  // "portugués (Brasil)"
+console.log(languageNames.of('zh-Hans')); // "chino (simplificado)"</code></pre>
+
+      <h4>2. Nombres de Regiones/Países</h4>
+      <pre><code>// Español
+const regionNames = new Intl.DisplayNames('es-ES', { type: 'region' });
+console.log(regionNames.of('US'));   // "Estados Unidos"
+console.log(regionNames.of('GB'));   // "Reino Unido"
+console.log(regionNames.of('FR'));   // "Francia"
+console.log(regionNames.of('JP'));   // "Japón"
+console.log(regionNames.of('CN'));   // "China"
+console.log(regionNames.of('MX'));   // "México"
+console.log(regionNames.of('AR'));   // "Argentina"
+
+// Inglés
+const englishRegionNames = new Intl.DisplayNames('en-US', { type: 'region' });
+console.log(englishRegionNames.of('ES')); // "Spain"
+console.log(englishRegionNames.of('MX')); // "Mexico"
+console.log(englishRegionNames.of('DE')); // "Germany"
+
+// Casos especiales y códigos numéricos
+console.log(regionNames.of('419')); // "Latinoamérica"
+console.log(regionNames.of('150')); // "Europa"</code></pre>
+
+      <h4>3. Nombres de Monedas</h4>
+      <pre><code>// Español
+const currencyNames = new Intl.DisplayNames('es-ES', { type: 'currency' });
+console.log(currencyNames.of('USD'));  // "dólar estadounidense"
+console.log(currencyNames.of('EUR'));  // "euro"
+console.log(currencyNames.of('GBP'));  // "libra esterlina"
+console.log(currencyNames.of('JPY'));  // "yen japonés"
+console.log(currencyNames.of('MXN'));  // "peso mexicano"
+console.log(currencyNames.of('ARS'));  // "peso argentino"
+console.log(currencyNames.of('BTC'));  // "Bitcoin" (si está soportado)
+
+// Inglés
+const englishCurrencyNames = new Intl.DisplayNames('en-US', { type: 'currency' });
+console.log(englishCurrencyNames.of('EUR')); // "Euro"
+console.log(englishCurrencyNames.of('MXN')); // "Mexican Peso"</code></pre>
+
+      <h4>4. Nombres de Scripts (Sistemas de Escritura)</h4>
+      <pre><code>// Español
+const scriptNames = new Intl.DisplayNames('es-ES', { type: 'script' });
+console.log(scriptNames.of('Latn'));  // "latino"
+console.log(scriptNames.of('Cyrl'));  // "cirílico"
+console.log(scriptNames.of('Arab'));  // "árabe"
+console.log(scriptNames.of('Hans'));  // "han simplificado"
+console.log(scriptNames.of('Hant'));  // "han tradicional"
+console.log(scriptNames.of('Hira'));  // "hiragana"
+console.log(scriptNames.of('Kana'));  // "katakana"
+
+// Inglés
+const englishScriptNames = new Intl.DisplayNames('en-US', { type: 'script' });
+console.log(englishScriptNames.of('Latn')); // "Latin"
+console.log(englishScriptNames.of('Cyrl')); // "Cyrillic"
+console.log(englishScriptNames.of('Arab')); // "Arabic"</code></pre>
+
+      <h4>5. Nombres de Calendarios</h4>
+      <pre><code>// Español (si está soportado)
+const calendarNames = new Intl.DisplayNames('es-ES', { type: 'calendar' });
+console.log(calendarNames.of('gregory'));  // "calendario gregoriano"
+console.log(calendarNames.of('buddhist')); // "calendario budista"
+console.log(calendarNames.of('chinese'));  // "calendario chino"
+console.log(calendarNames.of('islamic'));  // "calendario islámico"
+console.log(calendarNames.of('hebrew'));   // "calendario hebreo"
+
+// Inglés
+const englishCalendarNames = new Intl.DisplayNames('en-US', { type: 'calendar' });
+console.log(englishCalendarNames.of('gregory'));  // "Gregorian Calendar"
+console.log(englishCalendarNames.of('japanese')); // "Japanese Calendar"</code></pre>
+
+      <h4>6. Campos de Fecha/Hora</h4>
+      <pre><code>// Español (si está soportado)
+const dateTimeFieldNames = new Intl.DisplayNames('es-ES', { type: 'dateTimeField' });
+console.log(dateTimeFieldNames.of('year'));     // "año"
+console.log(dateTimeFieldNames.of('month'));    // "mes"
+console.log(dateTimeFieldNames.of('day'));      // "día"
+console.log(dateTimeFieldNames.of('hour'));     // "hora"
+console.log(dateTimeFieldNames.of('minute'));   // "minuto"
+console.log(dateTimeFieldNames.of('second'));   // "segundo"
+console.log(dateTimeFieldNames.of('weekday'));  // "día de la semana"
+
+// Inglés
+const englishDateTimeFieldNames = new Intl.DisplayNames('en-US', { type: 'dateTimeField' });
+console.log(englishDateTimeFieldNames.of('month'));   // "month"
+console.log(englishDateTimeFieldNames.of('weekday')); // "day of the week"</code></pre>
+
+      <h3>Estilos de Formato</h3>
+      <pre><code>// Comparación de estilos para idiomas
+const longLanguageNames = new Intl.DisplayNames('es-ES', { 
+  type: 'language', 
+  style: 'long' 
+});
+const shortLanguageNames = new Intl.DisplayNames('es-ES', { 
+  type: 'language', 
+  style: 'short' 
+});
+
+console.log(longLanguageNames.of('en'));  // "inglés"
+console.log(shortLanguageNames.of('en')); // "inglés" (igual en este caso)
+
+// Comparación de estilos para regiones
+const longRegionNames = new Intl.DisplayNames('es-ES', { 
+  type: 'region', 
+  style: 'long' 
+});
+const shortRegionNames = new Intl.DisplayNames('es-ES', { 
+  type: 'region', 
+  style: 'short' 
+});
+
+console.log(longRegionNames.of('US'));  // "Estados Unidos"
+console.log(shortRegionNames.of('US')); // "EE. UU." (si está disponible)</code></pre>
+
+      <h3>Casos de Uso Prácticos</h3>
+
+      <h4>1. Selector de Idiomas</h4>
+      <pre><code>function createLanguageSelector(supportedLanguages, currentLocale = 'es-ES') {
+  const displayNames = new Intl.DisplayNames(currentLocale, { type: 'language' });
+  
+  const options = supportedLanguages.map(langCode => ({
+    code: langCode,
+    name: displayNames.of(langCode),
+    nativeName: new Intl.DisplayNames(langCode, { type: 'language' }).of(langCode)
+  }));
+  
+  return options.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// Uso
+const languages = ['es', 'en', 'fr', 'de', 'it', 'pt', 'ja', 'zh'];
+const languageOptions = createLanguageSelector(languages, 'es-ES');
+
+console.log(languageOptions);
+// [
+//   { code: 'de', name: 'alemán', nativeName: 'Deutsch' },
+//   { code: 'zh', name: 'chino', nativeName: '中文' },
+//   { code: 'es', name: 'español', nativeName: 'español' },
+//   { code: 'fr', name: 'francés', nativeName: 'français' },
+//   { code: 'en', name: 'inglés', nativeName: 'English' },
+//   { code: 'it', name: 'italiano', nativeName: 'italiano' },
+//   { code: 'ja', name: 'japonés', nativeName: '日本語' },
+//   { code: 'pt', name: 'portugués', nativeName: 'português' }
+// ]</code></pre>
+
+      <h4>2. Selector de Países</h4>
+      <pre><code>function createCountrySelector(countryCodes, currentLocale = 'es-ES') {
+  const displayNames = new Intl.DisplayNames(currentLocale, { type: 'region' });
+  
+  const countries = countryCodes.map(countryCode => ({
+    code: countryCode,
+    name: displayNames.of(countryCode)
+  }));
+  
+  return countries.sort((a, b) => a.name.localeCompare(b.name, currentLocale));
+}
+
+// Uso
+const countries = ['US', 'GB', 'FR', 'DE', 'IT', 'ES', 'MX', 'AR', 'BR', 'JP', 'CN'];
+const countryOptions = createCountrySelector(countries, 'es-ES');
+
+console.log(countryOptions.slice(0, 5));
+// [
+//   { code: 'DE', name: 'Alemania' },
+//   { code: 'AR', name: 'Argentina' },
+//   { code: 'BR', name: 'Brasil' },
+//   { code: 'CN', name: 'China' },
+//   { code: 'ES', name: 'España' }
+// ]</code></pre>
+
+      <h4>3. Información de Monedas</h4>
+      <pre><code>function getCurrencyInfo(currencyCode, displayLocale = 'es-ES') {
+  const currencyNames = new Intl.DisplayNames(displayLocale, { type: 'currency' });
+  const numberFormat = new Intl.NumberFormat(displayLocale, { 
+    style: 'currency', 
+    currency: currencyCode 
+  });
+  
+  return {
+    code: currencyCode,
+    name: currencyNames.of(currencyCode),
+    symbol: numberFormat.formatToParts(0).find(part => part.type === 'currency')?.value,
+    example: numberFormat.format(1234.56)
+  };
+}
+
+// Uso
+console.log(getCurrencyInfo('USD', 'es-ES'));
+// {
+//   code: 'USD',
+//   name: 'dólar estadounidense',
+//   symbol: '$',
+//   example: '1234,56 $'
+// }
+
+console.log(getCurrencyInfo('EUR', 'es-ES'));
+// {
+//   code: 'EUR',
+//   name: 'euro',
+//   symbol: '€',
+//   example: '1234,56 €'
+// }</code></pre>
+
+      <h4>4. Componente de Información de Locale</h4>
+      <pre><code>function analyzeLocale(localeString, displayLocale = 'es-ES') {
+  try {
+    const locale = new Intl.Locale(localeString);
+    const languageNames = new Intl.DisplayNames(displayLocale, { type: 'language' });
+    const regionNames = new Intl.DisplayNames(displayLocale, { type: 'region' });
+    const scriptNames = new Intl.DisplayNames(displayLocale, { type: 'script' });
+    
+    const info = {
+      original: localeString,
+      language: {
+        code: locale.language,
+        name: languageNames.of(locale.language)
+      }
+    };
+    
+    if (locale.region) {
+      info.region = {
+        code: locale.region,
+        name: regionNames.of(locale.region)
+      };
+    }
+    
+    if (locale.script) {
+      info.script = {
+        code: locale.script,
+        name: scriptNames.of(locale.script)
+      };
+    }
+    
+    // Nombre completo del locale
+    info.fullName = languageNames.of(localeString);
+    
+    return info;
+  } catch (error) {
+    return { error: 'Locale inválido' };
+  }
+}
+
+// Uso
+console.log(analyzeLocale('es-MX', 'es-ES'));
+// {
+//   original: 'es-MX',
+//   language: { code: 'es', name: 'español' },
+//   region: { code: 'MX', name: 'México' },
+//   fullName: 'español (México)'
+// }
+
+console.log(analyzeLocale('zh-Hans-CN', 'es-ES'));
+// {
+//   original: 'zh-Hans-CN',
+//   language: { code: 'zh', name: 'chino' },
+//   region: { code: 'CN', name: 'China' },
+//   script: { code: 'Hans', name: 'han simplificado' },
+//   fullName: 'chino (simplificado, China)'
+// }</code></pre>
+
+      <h3>Soporte de Navegadores y Verificación</h3>
+      <pre><code>// Verificar soporte de DisplayNames
+function supportsDisplayNames() {
+  return typeof Intl !== 'undefined' && 
+         typeof Intl.DisplayNames !== 'undefined';
+}
+
+// Verificar soporte por tipo
+function checkDisplayNamesSupport() {
+  if (!supportsDisplayNames()) {
+    return { supported: false };
+  }
+  
+  const supportedTypes = [];
+  const types = ['language', 'region', 'currency', 'script', 'calendar', 'dateTimeField'];
+  
+  types.forEach(type => {
+    try {
+      const dn = new Intl.DisplayNames('en-US', { type });
+      const testCode = type === 'language' ? 'en' : 
+                      type === 'region' ? 'US' : 
+                      type === 'currency' ? 'USD' : 
+                      type === 'script' ? 'Latn' :
+                      type === 'calendar' ? 'gregory' : 'year';
+      
+      const result = dn.of(testCode);
+      if (result && result !== testCode) {
+        supportedTypes.push(type);
+      }
+    } catch (error) {
+      // Tipo no soportado
+    }
+  });
+  
+  return {
+    supported: true,
+    supportedTypes,
+    unsupportedTypes: types.filter(type => !supportedTypes.includes(type))
+  };
+}
+
+// Uso
+console.log(checkDisplayNamesSupport());
+
+// Función con fallback
+function getDisplayNameWithFallback(code, type, locale = 'es-ES') {
+  if (supportsDisplayNames()) {
+    try {
+      const displayNames = new Intl.DisplayNames(locale, { type });
+      return displayNames.of(code);
+    } catch (error) {
+      return code; // Fallback al código original
+    }
+  } else {
+    // Fallback manual para casos básicos
+    const fallbacks = {
+      language: {
+        'en': 'English',
+        'es': 'Español',
+        'fr': 'Français',
+        'de': 'Deutsch'
+      },
+      region: {
+        'US': 'United States',
+        'ES': 'Spain',
+        'FR': 'France',
+        'DE': 'Germany'
+      }
+    };
+    
+    return fallbacks[type]?.[code] || code;
+  }
+}</code></pre>
+
+      <div class="note">
+        <p><strong>Consejo de Desarrollo:</strong> Intl.DisplayNames es ideal para crear interfaces de usuario internacionalizadas sin necesidad de mantener traducciones manuales de nombres de idiomas, países y monedas.</p>
+      </div>
+
+      <!-- Demo Interactivo -->
+      <div id="display-names-demo" class="demo-section">
+        <!-- El contenido se genera dinámicamente -->
+      </div>
+
+      <h2 id="locale-analysis">11.2. Intl.Locale - Análisis y Manipulación de Locales</h2>
+      
+      <p>El API <code>Intl.Locale</code> proporciona herramientas para analizar, validar y manipular identificadores de locale. Es útil para entender la estructura de los locales y trabajar con sus componentes de manera programática.</p>
+
+      <div class="note">
+        <p><strong>🔧 API de Utilidad:</strong> Intl.Locale es principalmente una herramienta de análisis que permite descomponer y manipular locales de forma estructurada, muy útil para sistemas de internacionalización complejos.</p>
+      </div>
+
+      <h3>Sintaxis Básica</h3>
+      <pre><code>const locale = new Intl.Locale(localeString, options);
+console.log(locale.language);  // idioma principal
+console.log(locale.region);    // región/país
+console.log(locale.script);    // sistema de escritura</code></pre>
+
+      <h3>Componentes de un Locale</h3>
+      <ul>
+        <li><strong>language</strong>: Idioma principal (ej. "es", "en", "zh")</li>
+        <li><strong>script</strong>: Sistema de escritura (ej. "Latn", "Cyrl", "Hans")</li>
+        <li><strong>region</strong>: País o región (ej. "ES", "US", "MX")</li>
+        <li><strong>calendar</strong>: Tipo de calendario (ej. "gregory", "buddhist")</li>
+        <li><strong>collation</strong>: Reglas de ordenación (ej. "phonebk", "traditional")</li>
+        <li><strong>numberingSystem</strong>: Sistema numérico (ej. "latn", "arab")</li>
+        <li><strong>numeric</strong>: Ordenación numérica (true/false)</li>
+        <li><strong>caseFirst</strong>: Precedencia de mayúsculas/minúsculas</li>
+        <li><strong>hourCycle</strong>: Ciclo horario (h11, h12, h23, h24)</li>
+      </ul>
+
+      <h3>Análisis de Locales Básicos</h3>
+      <pre><code>// Locale simple
+const spanish = new Intl.Locale('es');
+console.log(spanish.language);    // "es"
+console.log(spanish.region);      // undefined
+console.log(spanish.script);      // undefined
+
+// Locale con región
+const spanishMexico = new Intl.Locale('es-MX');
+console.log(spanishMexico.language); // "es"
+console.log(spanishMexico.region);   // "MX"
+
+// Locale completo
+const chineseSimplified = new Intl.Locale('zh-Hans-CN');
+console.log(chineseSimplified.language); // "zh"
+console.log(chineseSimplified.script);   // "Hans"
+console.log(chineseSimplified.region);   // "CN"</code></pre>
+
+      <h3>Extensiones Unicode</h3>
+      <pre><code>// Locale con extensiones Unicode
+const germanPhone = new Intl.Locale('de-DE-u-co-phonebk-nu-latn');
+console.log(germanPhone.language);        // "de"
+console.log(germanPhone.region);          // "DE"
+console.log(germanPhone.collation);       // "phonebk"
+console.log(germanPhone.numberingSystem); // "latn"
+
+// Otro ejemplo con múltiples extensiones
+const complexLocale = new Intl.Locale('ar-SA-u-ca-islamic-nu-arab-hc-h12');
+console.log(complexLocale.language);        // "ar"
+console.log(complexLocale.region);          // "SA"
+console.log(complexLocale.calendar);        // "islamic"
+console.log(complexLocale.numberingSystem); // "arab"
+console.log(complexLocale.hourCycle);       // "h12"</code></pre>
+
+      <h3>Creación con Opciones</h3>
+      <pre><code>// Crear locale con opciones específicas
+const customLocale = new Intl.Locale('en-US', {
+  calendar: 'buddhist',
+  collation: 'emoji',
+  numberingSystem: 'fullwide',
+  numeric: true,
+  caseFirst: 'upper',
+  hourCycle: 'h24'
+});
+
+console.log(customLocale.calendar);        // "buddhist"
+console.log(customLocale.collation);       // "emoji"
+console.log(customLocale.numberingSystem); // "fullwide"
+console.log(customLocale.numeric);         // true
+console.log(customLocale.caseFirst);       // "upper"
+console.log(customLocale.hourCycle);       // "h24"
+
+// El toString() muestra el locale completo
+console.log(customLocale.toString());      
+// "en-US-u-ca-buddhist-co-emoji-hc-h24-kf-upper-kn-nu-fullwide"</code></pre>
+
+      <h3>Métodos de Manipulación</h3>
+
+      <h4>minimize() y maximize()</h4>
+      <pre><code>// minimize() - reduce a la forma más simple
+const fullLocale = new Intl.Locale('es-Latn-ES');
+const minimized = fullLocale.minimize();
+console.log(minimized.toString()); // "es" (script y región redundantes)
+
+// maximize() - expande a la forma completa
+const simpleLocale = new Intl.Locale('zh');
+const maximized = simpleLocale.maximize();
+console.log(maximized.toString()); // "zh-Hans-CN" (agrega script y región)
+
+// Ejemplos con diferentes idiomas
+const english = new Intl.Locale('en');
+console.log(english.maximize().toString()); // "en-Latn-US"
+
+const japanese = new Intl.Locale('ja');
+console.log(japanese.maximize().toString()); // "ja-Jpan-JP"
+
+const arabic = new Intl.Locale('ar');
+console.log(arabic.maximize().toString()); // "ar-Arab-EG"</code></pre>
+
+      <h3>Casos de Uso Prácticos</h3>
+
+      <h4>1. Validador de Locales</h4>
+      <pre><code>function validateLocale(localeString) {
+  try {
+    const locale = new Intl.Locale(localeString);
+    
+    return {
+      valid: true,
+      locale: locale,
+      components: {
+        language: locale.language,
+        script: locale.script,
+        region: locale.region,
+        calendar: locale.calendar,
+        collation: locale.collation,
+        numberingSystem: locale.numberingSystem
+      },
+      normalized: locale.toString(),
+      minimized: locale.minimize().toString(),
+      maximized: locale.maximize().toString()
+    };
+  } catch (error) {
+    return {
+      valid: false,
+      error: error.message,
+      original: localeString
+    };
+  }
+}
+
+// Ejemplos de uso
+console.log(validateLocale('es-MX'));
+// { valid: true, locale: Locale, components: {...}, ... }
+
+console.log(validateLocale('invalid-locale'));
+// { valid: false, error: "Invalid language tag", original: "invalid-locale" }</code></pre>
+
+      <h4>2. Analizador de Compatibilidad de Locales</h4>
+      <pre><code>function analyzeLocaleCompatibility(userLocales, supportedLocales) {
+  const results = userLocales.map(userLocale => {
+    try {
+      const locale = new Intl.Locale(userLocale);
+      const minimized = locale.minimize().toString();
+      
+      // Buscar coincidencia exacta
+      let exactMatch = supportedLocales.find(supported => 
+        supported === userLocale || supported === minimized
+      );
+      
+      if (exactMatch) {
+        return {
+          userLocale,
+          match: exactMatch,
+          type: 'exact',
+          score: 100
+        };
+      }
+      
+      // Buscar coincidencia por idioma
+      const languageMatches = supportedLocales.filter(supported => {
+        try {
+          const supportedLocale = new Intl.Locale(supported);
+          return supportedLocale.language === locale.language;
+        } catch {
+          return false;
+        }
+      });
+      
+      if (languageMatches.length > 0) {
+        // Preferir coincidencias de región si existen
+        const regionMatch = languageMatches.find(match => {
+          try {
+            const matchLocale = new Intl.Locale(match);
+            return matchLocale.region === locale.region;
+          } catch {
+            return false;
+          }
+        });
+        
+        return {
+          userLocale,
+          match: regionMatch || languageMatches[0],
+          type: regionMatch ? 'language-region' : 'language-only',
+          score: regionMatch ? 80 : 60,
+          alternatives: languageMatches
+        };
+      }
+      
+      return {
+        userLocale,
+        match: null,
+        type: 'no-match',
+        score: 0
+      };
+      
+    } catch (error) {
+      return {
+        userLocale,
+        match: null,
+        type: 'invalid',
+        score: 0,
+        error: error.message
+      };
+    }
+  });
+  
+  return results.sort((a, b) => b.score - a.score);
+}
+
+// Ejemplo de uso
+const userPreferences = ['es-AR', 'pt-BR', 'en-GB', 'fr-CA'];
+const appSupported = ['es-ES', 'es-MX', 'pt-PT', 'en-US', 'fr-FR', 'de-DE'];
+
+const compatibility = analyzeLocaleCompatibility(userPreferences, appSupported);
+console.log(compatibility);
+/*
+[
+  { userLocale: 'es-AR', match: 'es-ES', type: 'language-only', score: 60, ... },
+  { userLocale: 'pt-BR', match: 'pt-PT', type: 'language-only', score: 60, ... },
+  { userLocale: 'en-GB', match: 'en-US', type: 'language-only', score: 60, ... },
+  { userLocale: 'fr-CA', match: 'fr-FR', type: 'language-only', score: 60, ... }
+]
+*/</code></pre>
+
+      <h4>3. Constructor de Locales Dinámico</h4>
+      <pre><code>class LocaleBuilder {
+  constructor(baseLocale = 'en-US') {
+    this.locale = new Intl.Locale(baseLocale);
+  }
+  
+  setLanguage(language) {
+    this.locale = new Intl.Locale(language, {
+      script: this.locale.script,
+      region: this.locale.region,
+      calendar: this.locale.calendar,
+      collation: this.locale.collation,
+      numberingSystem: this.locale.numberingSystem,
+      numeric: this.locale.numeric,
+      caseFirst: this.locale.caseFirst,
+      hourCycle: this.locale.hourCycle
+    });
+    return this;
+  }
+  
+  setRegion(region) {
+    this.locale = new Intl.Locale(this.locale.language, {
+      script: this.locale.script,
+      region: region,
+      calendar: this.locale.calendar,
+      collation: this.locale.collation,
+      numberingSystem: this.locale.numberingSystem,
+      numeric: this.locale.numeric,
+      caseFirst: this.locale.caseFirst,
+      hourCycle: this.locale.hourCycle
+    });
+    return this;
+  }
+  
+  setCalendar(calendar) {
+    this.locale = new Intl.Locale(this.locale.toString(), { calendar });
+    return this;
+  }
+  
+  setNumberingSystem(numberingSystem) {
+    this.locale = new Intl.Locale(this.locale.toString(), { numberingSystem });
+    return this;
+  }
+  
+  setCollation(collation) {
+    this.locale = new Intl.Locale(this.locale.toString(), { collation });
+    return this;
+  }
+  
+  setHourCycle(hourCycle) {
+    this.locale = new Intl.Locale(this.locale.toString(), { hourCycle });
+    return this;
+  }
+  
+  build() {
+    return this.locale;
+  }
+  
+  toString() {
+    return this.locale.toString();
+  }
+  
+  getInfo() {
+    return {
+      string: this.locale.toString(),
+      language: this.locale.language,
+      script: this.locale.script,
+      region: this.locale.region,
+      calendar: this.locale.calendar,
+      collation: this.locale.collation,
+      numberingSystem: this.locale.numberingSystem,
+      numeric: this.locale.numeric,
+      caseFirst: this.locale.caseFirst,
+      hourCycle: this.locale.hourCycle,
+      minimized: this.locale.minimize().toString(),
+      maximized: this.locale.maximize().toString()
+    };
+  }
+}
+
+// Uso del builder
+const customLocale = new LocaleBuilder('en')
+  .setRegion('GB')
+  .setCalendar('islamic')
+  .setNumberingSystem('arab')
+  .setHourCycle('h24')
+  .build();
+
+console.log(customLocale.toString());
+// "en-GB-u-ca-islamic-hc-h24-nu-arab"</code></pre>
+
+      <h4>4. Detector de Características del Locale</h4>
+      <pre><code>function analyzeLocaleFeatures(localeString) {
+  try {
+    const locale = new Intl.Locale(localeString);
+    const maximized = locale.maximize();
+    
+    // Detectar dirección de texto
+    const rtlScripts = ['Arab', 'Hebr', 'Syrc', 'Thaa', 'Mend', 'Nkoo', 'Adlm'];
+    const isRTL = rtlScripts.includes(maximized.script);
+    
+    // Detectar sistema numérico por defecto
+    const defaultNumberingSystems = {
+      'ar': 'arab',
+      'fa': 'arabext',
+      'hi': 'deva',
+      'bn': 'beng',
+      'th': 'thai',
+      'my': 'mymr',
+      'km': 'khmr'
+    };
+    
+    // Detectar formato de fecha común
+    const dateFormats = {
+      'US': 'MM/DD/YYYY',
+      'GB': 'DD/MM/YYYY',
+      'DE': 'DD.MM.YYYY',
+      'JP': 'YYYY/MM/DD',
+      'CN': 'YYYY-MM-DD'
+    };
+    
+    return {
+      locale: locale.toString(),
+      maximized: maximized.toString(),
+      minimized: locale.minimize().toString(),
+      features: {
+        language: maximized.language,
+        script: maximized.script,
+        region: maximized.region,
+        isRTL: isRTL,
+        defaultNumberingSystem: defaultNumberingSystems[maximized.language] || 'latn',
+        commonDateFormat: dateFormats[maximized.region] || 'locale-dependent',
+        usesSpaces: !['zh', 'ja', 'th', 'km', 'lo', 'my'].includes(maximized.language),
+        complexScript: ['ar', 'he', 'th', 'hi', 'bn', 'ta', 'te'].includes(maximized.language)
+      },
+      examples: {
+        number: new Intl.NumberFormat(localeString).format(1234.56),
+        currency: (() => {
+          try {
+            const currencies = { US: 'USD', GB: 'GBP', DE: 'EUR', JP: 'JPY', MX: 'MXN' };
+            const currency = currencies[maximized.region] || 'USD';
+            return new Intl.NumberFormat(localeString, { 
+              style: 'currency', 
+              currency 
+            }).format(1234.56);
+          } catch { return 'N/A'; }
+        })(),
+        date: new Intl.DateTimeFormat(localeString).format(new Date())
+      }
+    };
+  } catch (error) {
+    return {
+      locale: localeString,
+      error: error.message,
+      valid: false
+    };
+  }
+}
+
+// Ejemplos de análisis
+console.log(analyzeLocaleFeatures('ar-SA'));
+console.log(analyzeLocaleFeatures('zh-Hans-CN'));
+console.log(analyzeLocaleFeatures('hi-IN'));
+console.log(analyzeLocaleFeatures('de-DE'));</code></pre>
+
+      <h3>Soporte de Navegadores</h3>
+      <pre><code>// Verificar soporte de Intl.Locale
+function supportsIntlLocale() {
+  return typeof Intl !== 'undefined' && 
+         typeof Intl.Locale !== 'undefined';
+}
+
+// Función de análisis con fallback
+function parseLocaleWithFallback(localeString) {
+  if (supportsIntlLocale()) {
+    try {
+      const locale = new Intl.Locale(localeString);
+      return {
+        supported: true,
+        language: locale.language,
+        script: locale.script,
+        region: locale.region,
+        toString: () => locale.toString()
+      };
+    } catch (error) {
+      return { supported: false, error: error.message };
+    }
+  } else {
+    // Fallback simple con regex
+    const match = localeString.match(/^([a-z]{2,3})(?:-([A-Z][a-z]{3}))?(?:-([A-Z]{2}|[0-9]{3}))?/);
+    
+    if (match) {
+      return {
+        supported: false,
+        fallback: true,
+        language: match[1],
+        script: match[2],
+        region: match[3],
+        toString: () => localeString
+      };
+    }
+    
+    return { supported: false, error: 'Invalid locale format' };
+  }
+}</code></pre>
+
+      <div class="note">
+        <p><strong>🛠️ Uso Recomendado:</strong> Intl.Locale es especialmente útil para bibliotecas de internacionalización, sistemas de configuración de usuario y herramientas que necesitan analizar y manipular locales de forma programática.</p>
+      </div>
+
+      <!-- Demo Interactivo -->
+      <div id="locale-analysis-demo" class="demo-section">
+        <!-- El contenido se genera dinámicamente -->
+      </div>
+    </div>
+    
+    <!-- Subsección 11.3: Intl.DurationFormat -->
+    <div class="subsection">
+      <h3 id="duration-format">11.3 🕒 Intl.DurationFormat - Formateo de Duraciones</h3>
+      
+      <div class="note">
+        <strong>⚠️ API Experimental:</strong> Intl.DurationFormat es una propuesta en Stage 3 del TC39. 
+        Actualmente no está implementada en navegadores pero se espera soporte pronto. 
+        Usaremos ejemplos conceptuales y polyfills para demostrar su funcionalidad.
+      </div>
+
+      <p>
+        <code>Intl.DurationFormat</code> es una API experimental diseñada para formatear 
+        duraciones de tiempo de manera localizada, similar a como otras APIs de Intl 
+        formatean números y fechas.
+      </p>
+
+      <h4>Características Principales:</h4>
+      <ul>
+        <li><strong>Formateo localizado:</strong> Duración en formato apropiado para cada idioma</li>
+        <li><strong>Múltiples unidades:</strong> Años, meses, días, horas, minutos, segundos</li>
+        <li><strong>Estilos flexibles:</strong> Formato largo, corto y numérico</li>
+        <li><strong>Configuración granular:</strong> Control sobre qué unidades mostrar</li>
+      </ul>
+
+      <h4>Sintaxis Propuesta:</h4>
+      <pre><code>const formatter = new Intl.DurationFormat(locale, options);
+const result = formatter.format(duration);</code></pre>
+
+      <h4>Opciones de Configuración:</h4>
+      <pre><code>const options = {
+  // Estilo de formato
+  style: 'long',        // 'long', 'short', 'narrow', 'digital'
+  
+  // Unidades a incluir
+  years: 'auto',        // 'auto', 'always', 'never'
+  months: 'auto',
+  weeks: 'auto',
+  days: 'auto',
+  hours: 'auto',
+  minutes: 'auto',
+  seconds: 'auto',
+  
+  // Precisión decimal
+  fractionalDigits: 0,  // 0-9
+  
+  // Separadores
+  listStyle: 'long'     // 'long', 'short', 'narrow'
+};</code></pre>
+
+      <h4>Ejemplos Conceptuales:</h4>
+      
+      <div class="example-section">
+        <h5>Formateo Básico de Duración:</h5>
+        <pre><code>// Duración: 2 horas, 30 minutos, 45 segundos
+const duration = {
+  hours: 2,
+  minutes: 30,
+  seconds: 45
+};
+
+// Diferentes estilos de formato
+const longFormat = new Intl.DurationFormat('es', { 
+  style: 'long' 
+});
+// Resultado esperado: "2 horas, 30 minutos y 45 segundos"
+
+const shortFormat = new Intl.DurationFormat('es', { 
+  style: 'short' 
+});
+// Resultado esperado: "2 h, 30 min, 45 s"
+
+const digitalFormat = new Intl.DurationFormat('es', { 
+  style: 'digital' 
+});
+// Resultado esperado: "2:30:45"</code></pre>
+      </div>
+
+      <div class="example-section">
+        <h5>Control de Unidades:</h5>
+        <pre><code>// Solo mostrar horas y minutos
+const duration = { hours: 1, minutes: 30, seconds: 45 };
+
+const formatter = new Intl.DurationFormat('es', {
+  style: 'long',
+  hours: 'always',
+  minutes: 'always',
+  seconds: 'never'
+});
+// Resultado esperado: "1 hora y 30 minutos"
+
+// Formato con precisión decimal
+const preciseFormatter = new Intl.DurationFormat('es', {
+  style: 'short',
+  minutes: 'always',
+  seconds: 'always',
+  fractionalDigits: 2
+});
+// Para duration = { minutes: 5, seconds: 30.75 }
+// Resultado esperado: "5 min, 30.75 s"</code></pre>
+      </div>
+
+      <div class="example-section">
+        <h5>Formatos en Diferentes Idiomas:</h5>
+        <pre><code>const duration = { hours: 2, minutes: 15 };
+
+// Español
+const esFormatter = new Intl.DurationFormat('es', { style: 'long' });
+// "2 horas y 15 minutos"
+
+// Inglés
+const enFormatter = new Intl.DurationFormat('en', { style: 'long' });
+// "2 hours and 15 minutes"
+
+// Alemán
+const deFormatter = new Intl.DurationFormat('de', { style: 'long' });
+// "2 Stunden und 15 Minuten"
+
+// Japonés
+const jaFormatter = new Intl.DurationFormat('ja', { style: 'long' });
+// "2時間15分"</code></pre>
+      </div>
+
+      <h4>Casos de Uso Avanzados:</h4>
+
+      <div class="example-section">
+        <h5>1. Calculadora de Tiempo Transcurrido:</h5>
+        <pre><code>function formatElapsedTime(startTime, endTime, locale = 'es') {
+  const diff = endTime - startTime;
+  
+  const duration = {
+    hours: Math.floor(diff / (1000 * 60 * 60)),
+    minutes: Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)),
+    seconds: Math.floor((diff % (1000 * 60)) / 1000)
+  };
+  
+  const formatter = new Intl.DurationFormat(locale, {
+    style: 'long',
+    hours: duration.hours > 0 ? 'always' : 'never',
+    minutes: 'always',
+    seconds: 'always'
+  });
+  
+  return formatter.format(duration);
+}
+
+// Uso
+const start = new Date('2024-01-01T10:00:00');
+const end = new Date('2024-01-01T12:30:45');
+console.log(formatElapsedTime(start, end));
+// "2 horas, 30 minutos y 45 segundos"</code></pre>
+      </div>
+
+      <div class="example-section">
+        <h5>2. Formateo de Duraciones de Video:</h5>
+        <pre><code>function formatVideoDuration(seconds, style = 'digital') {
+  const duration = {
+    hours: Math.floor(seconds / 3600),
+    minutes: Math.floor((seconds % 3600) / 60),
+    seconds: seconds % 60
+  };
+  
+  const formatter = new Intl.DurationFormat('es', {
+    style: style,
+    hours: duration.hours > 0 ? 'always' : 'never',
+    minutes: 'always',
+    seconds: 'always'
+  });
+  
+  return formatter.format(duration);
+}
+
+// Ejemplos
+console.log(formatVideoDuration(125));     // "2:05"
+console.log(formatVideoDuration(3665));    // "1:01:05"
+console.log(formatVideoDuration(125, 'short')); // "2 min, 5 s"</code></pre>
+      </div>
+
+      <div class="example-section">
+        <h5>3. Sistema de Eventos con Duraciones:</h5>
+        <pre><code>class EventDurationFormatter {
+  constructor(locale = 'es') {
+    this.locale = locale;
+    this.formatters = {
+      precise: new Intl.DurationFormat(locale, {
+        style: 'long',
+        hours: 'auto',
+        minutes: 'auto',
+        seconds: 'always',
+        fractionalDigits: 1
+      }),
+      approximate: new Intl.DurationFormat(locale, {
+        style: 'short',
+        hours: 'auto',
+        minutes: 'auto',
+        seconds: 'never'
+      }),
+      compact: new Intl.DurationFormat(locale, {
+        style: 'narrow'
+      })
+    };
+  }
+  
+  formatMeetingDuration(minutes) {
+    const duration = {
+      hours: Math.floor(minutes / 60),
+      minutes: minutes % 60
+    };
+    
+    return this.formatters.approximate.format(duration);
+  }
+  
+  formatTaskDuration(milliseconds) {
+    const seconds = milliseconds / 1000;
+    const duration = {
+      seconds: seconds
+    };
+    
+    return this.formatters.precise.format(duration);
+  }
+}
+
+// Uso
+const eventFormatter = new EventDurationFormatter('es');
+console.log(eventFormatter.formatMeetingDuration(90)); // "1 h, 30 min"
+console.log(eventFormatter.formatTaskDuration(2456.7)); // "2.5 segundos"</code></pre>
+      </div>
+
+      <h4>Polyfill y Implementación de Fallback:</h4>
+      <p>
+        Mientras esperamos el soporte nativo, podemos crear una implementación básica:
+      </p>
+
+      <pre><code>// Polyfill básico para Intl.DurationFormat
+class DurationFormatPolyfill {
+  constructor(locale, options = {}) {
+    this.locale = locale;
+    this.options = {
+      style: options.style || 'long',
+      ...options
+    };
+  }
+  
+  format(duration) {
+    const parts = [];
+    const units = [
+      { key: 'years', singular: 'año', plural: 'años', short: 'a' },
+      { key: 'months', singular: 'mes', plural: 'meses', short: 'm' },
+      { key: 'days', singular: 'día', plural: 'días', short: 'd' },
+      { key: 'hours', singular: 'hora', plural: 'horas', short: 'h' },
+      { key: 'minutes', singular: 'minuto', plural: 'minutos', short: 'min' },
+      { key: 'seconds', singular: 'segundo', plural: 'segundos', short: 's' }
+    ];
+    
+    units.forEach(unit => {
+      const value = duration[unit.key];
+      if (value && value > 0) {
+        if (this.options.style === 'short') {
+          parts.push(`${value} ${unit.short}`);
+        } else {
+          const label = value === 1 ? unit.singular : unit.plural;
+          parts.push(`${value} ${label}`);
+        }
+      }
+    });
+    
+    if (parts.length === 0) return '0 segundos';
+    if (parts.length === 1) return parts[0];
+    
+    const last = parts.pop();
+    return parts.join(', ') + ' y ' + last;
+  }
+}
+
+// Asignar el polyfill si no existe la API nativa
+if (typeof Intl.DurationFormat === 'undefined') {
+  Intl.DurationFormat = DurationFormatPolyfill;
+}</code></pre>
+
+      <div class="note">
+        <strong>🔮 Estado de la Propuesta:</strong>
+        <ul>
+          <li><strong>Stage 3:</strong> Candidata para inclusión en ECMAScript</li>
+          <li><strong>Implementación:</strong> Se espera soporte en navegadores principales en 2024-2025</li>
+          <li><strong>Polyfills:</strong> Disponibles varias implementaciones de la comunidad</li>
+          <li><strong>Especificación:</strong> <a href="https://tc39.es/proposal-intl-duration-format/">TC39 Proposal</a></li>
+        </ul>
+      </div>
+
+      <h4>Integración con Otras APIs:</h4>
+      <pre><code>// Combinar con Temporal API (también experimental)
+function formatTemporalDuration(temporalDuration, locale = 'es') {
+  const duration = {
+    years: temporalDuration.years,
+    months: temporalDuration.months,
+    days: temporalDuration.days,
+    hours: temporalDuration.hours,
+    minutes: temporalDuration.minutes,
+    seconds: temporalDuration.seconds
+  };
+  
+  const formatter = new Intl.DurationFormat(locale, {
+    style: 'long',
+    years: 'auto',
+    months: 'auto',
+    days: 'auto',
+    hours: 'auto',
+    minutes: 'auto',
+    seconds: 'auto'
+  });
+  
+  return formatter.format(duration);
+}
+
+// Ejemplo con fechas actuales
+function getTimeSince(pastDate, locale = 'es') {
+  const now = new Date();
+  const diff = now - pastDate;
+  
+  const duration = {
+    days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+    hours: Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+    minutes: Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
+  };
+  
+  return new Intl.DurationFormat(locale, {
+    style: 'long',
+    days: 'auto',
+    hours: 'auto',
+    minutes: 'auto'
+  }).format(duration);
+}</code></pre>
+
+      <!-- Demo Interactivo -->
+      <div class="demo-section">
+        <h4>Demo Interactivo: Intl.DurationFormat (Simulado)</h4>
+        <div id="duration-format-demo"></div>
+      </div>
+    </div>
+    </section>
+
+    <section id="soporte-idiomas">
+      <h2>12. Soporte de idiomas y regiones</h2>
+      <p>El soporte de idiomas y regiones en la API Intl es fundamental para crear aplicaciones verdaderamente internacionales. Esta sección explora qué idiomas están disponibles, cómo verificar compatibilidad y las mejores prácticas para manejar múltiples locales.</p>
+
+      <div class="note">
+        <p>La disponibilidad de idiomas específicos puede variar entre navegadores y versiones. Es crucial implementar estrategias de fallback y verificación de soporte para garantizar una experiencia consistente para todos los usuarios.</p>
+      </div>
+
+      <h3 id="idiomas-principales">12.1 Idiomas Principales Soportados</h3>
+      <p>La API Intl tiene excelente soporte para los idiomas más utilizados mundialmente:</p>
+
+      <h4>Idiomas con Soporte Completo:</h4>
+      <ul>
+        <li><strong>Español (es)</strong>: España (es-ES), México (es-MX), Argentina (es-AR), Colombia (es-CO), Chile (es-CL), Perú (es-PE), Venezuela (es-VE)</li>
+        <li><strong>Inglés (en)</strong>: Estados Unidos (en-US), Reino Unido (en-GB), Canadá (en-CA), Australia (en-AU), India (en-IN)</li>
+        <li><strong>Francés (fr)</strong>: Francia (fr-FR), Canadá (fr-CA), Bélgica (fr-BE), Suiza (fr-CH)</li>
+        <li><strong>Alemán (de)</strong>: Alemania (de-DE), Austria (de-AT), Suiza (de-CH)</li>
+        <li><strong>Italiano (it)</strong>: Italia (it-IT), Suiza (it-CH)</li>
+        <li><strong>Portugués (pt)</strong>: Brasil (pt-BR), Portugal (pt-PT)</li>
+        <li><strong>Ruso (ru)</strong>: Rusia (ru-RU)</li>
+        <li><strong>Japonés (ja)</strong>: Japón (ja-JP)</li>
+        <li><strong>Chino (zh)</strong>: China (zh-CN), Taiwán (zh-TW), Hong Kong (zh-HK), Singapur (zh-SG)</li>
+        <li><strong>Coreano (ko)</strong>: Corea del Sur (ko-KR)</li>
+        <li><strong>Árabe (ar)</strong>: Arabia Saudí (ar-SA), Egipto (ar-EG), Emiratos (ar-AE)</li>
+        <li><strong>Hindi (hi)</strong>: India (hi-IN)</li>
+      </ul>
+
+      <details>
+        <summary>Ver ejemplo de verificación de soporte de idiomas</summary>
+        <pre><code>// Función para verificar soporte de idiomas
+function checkLanguageSupport(languages) {
+  const results = {};
+  
+  languages.forEach(lang => {
+    try {
+      // Probar con NumberFormat como referencia
+      const formatter = new Intl.NumberFormat(lang);
+      const resolvedLocale = formatter.resolvedOptions().locale;
+      
+      results[lang] = {
+        supported: true,
+        resolvedTo: resolvedLocale,
+        fallback: resolvedLocale !== lang
+      };
+    } catch (error) {
+      results[lang] = {
+        supported: false,
+        error: error.message
+      };
+    }
+  });
+  
+  return results;
+}
+
+// Verificar idiomas comunes
+const commonLanguages = [
+  'es-ES', 'es-MX', 'en-US', 'en-GB', 'fr-FR', 'de-DE', 
+  'it-IT', 'pt-BR', 'pt-PT', 'ru-RU', 'ja-JP', 'zh-CN', 
+  'ko-KR', 'ar-SA', 'hi-IN'
+];
+
+const supportResults = checkLanguageSupport(commonLanguages);
+console.log(supportResults);
+
+// Ejemplo de resultado
+// {
+//   'es-ES': { supported: true, resolvedTo: 'es-ES', fallback: false },
+//   'es-MX': { supported: true, resolvedTo: 'es-MX', fallback: false },
+//   'hi-IN': { supported: true, resolvedTo: 'hi', fallback: true }
+// }</code></pre>
+      </details>
+
+      <h3 id="idiomas-especiales">12.2 Idiomas con Características Especiales</h3>
+
+      <h4>Idiomas de Derecha a Izquierda (RTL):</h4>
+      <ul>
+        <li><strong>Árabe (ar)</strong>: Soporte completo con variantes regionales</li>
+        <li><strong>Hebreo (he)</strong>: Israel (he-IL)</li>
+        <li><strong>Persa/Farsi (fa)</strong>: Irán (fa-IR)</li>
+        <li><strong>Urdu (ur)</strong>: Pakistán (ur-PK)</li>
+      </ul>
+
+      <h4>Idiomas con Sistemas de Escritura Complejos:</h4>
+      <ul>
+        <li><strong>Tailandés (th)</strong>: Sin espacios entre palabras</li>
+        <li><strong>Khmer (km)</strong>: Camboya</li>
+        <li><strong>Birmano (my)</strong>: Myanmar</li>
+        <li><strong>Lao (lo)</strong>: Laos</li>
+        <li><strong>Tamil (ta)</strong>, <strong>Telugu (te)</strong>, <strong>Bengalí (bn)</strong>: Scripts complejos</li>
+      </ul>
+
+      <details>
+        <summary>Ver ejemplos de formateo para idiomas especiales</summary>
+        <pre><code>// Ejemplos de formateo para idiomas RTL
+function demonstrateRTLFormatting() {
+  const amount = 1234.56;
+  const date = new Date('2024-12-25T15:30:00');
+
+  // Árabe
+  const arNumber = new Intl.NumberFormat('ar-SA', { 
+    style: 'currency', 
+    currency: 'SAR' 
+  });
+  const arDate = new Intl.DateTimeFormat('ar-SA', { 
+    dateStyle: 'full' 
+  });
+  
+  console.log('Árabe:');
+  console.log('Número:', arNumber.format(amount)); // "١٬٢٣٤٫٥٦ ر.س."
+  console.log('Fecha:', arDate.format(date)); // "الأربعاء، ٢٥ ديسمبر ٢٠٢٤"
+
+  // Hebreo
+  const heNumber = new Intl.NumberFormat('he-IL', { 
+    style: 'currency', 
+    currency: 'ILS' 
+  });
+  const heDate = new Intl.DateTimeFormat('he-IL', { 
+    dateStyle: 'full' 
+  });
+  
+  console.log('Hebreo:');
+  console.log('Número:', heNumber.format(amount)); // "1,234.56 ₪"
+  console.log('Fecha:', heDate.format(date)); // "יום רביעי, 25 בדצמבר 2024"
+
+  // Persa/Farsi
+  const faNumber = new Intl.NumberFormat('fa-IR', { 
+    style: 'decimal' 
+  });
+  const faDate = new Intl.DateTimeFormat('fa-IR', { 
+    dateStyle: 'full' 
+  });
+  
+  console.log('Persa:');
+  console.log('Número:', faNumber.format(amount)); // "۱٬۲۳۴٫۵۶"
+  console.log('Fecha:', faDate.format(date)); // "چهارشنبه ۴ دی ۱۴۰۳"
+}
+
+// Ejemplos de idiomas sin espacios entre palabras
+function demonstrateNoSpaceLanguages() {
+  const text = "Hola mundo";
+  
+  // Tailandés - requiere segmentación especial
+  if (typeof Intl.Segmenter !== 'undefined') {
+    const thSegmenter = new Intl.Segmenter('th', { granularity: 'word' });
+    const thaiText = "สวัสดีโลก"; // "Hola mundo" en tailandés
+    const segments = [...thSegmenter.segment(thaiText)];
+    console.log('Segmentación tailandesa:', segments.map(s => s.segment));
+  }
+
+  // Japonés - múltiples scripts
+  const jpNumber = new Intl.NumberFormat('ja-JP', { 
+    style: 'currency', 
+    currency: 'JPY' 
+  });
+  const jpDate = new Intl.DateTimeFormat('ja-JP', { 
+    dateStyle: 'full' 
+  });
+  
+  console.log('Japonés:');
+  console.log('Número:', jpNumber.format(1234)); // "￥1,234"
+  console.log('Fecha:', jpDate.format(new Date())); // "2024年12月25日水曜日"
+
+  // Chino simplificado
+  const zhNumber = new Intl.NumberFormat('zh-CN', { 
+    style: 'currency', 
+    currency: 'CNY' 
+  });
+  const zhDate = new Intl.DateTimeFormat('zh-CN', { 
+    dateStyle: 'full' 
+  });
+  
+  console.log('Chino simplificado:');
+  console.log('Número:', zhNumber.format(1234.56)); // "¥1,234.56"
+  console.log('Fecha:', zhDate.format(new Date())); // "2024年12月25日星期三"
+}
+
+demonstrateRTLFormatting();
+demonstrateNoSpaceLanguages();</code></pre>
+      </details>
+
+      <h3 id="limitaciones">12.3 Limitaciones y Consideraciones</h3>
+
+      <h4>Limitaciones Comunes:</h4>
+      <ul>
+        <li><strong>APIs Experimentales</strong>: Intl.Segmenter, Intl.DisplayNames pueden no estar disponibles</li>
+        <li><strong>Datos de Localización</strong>: Algunos navegadores pueden tener datos incompletos</li>
+        <li><strong>Regiones Específicas</strong>: No todas las variantes regionales están soportadas</li>
+        <li><strong>Formatos Personalizados</strong>: Limitaciones en la personalización de algunos formatos</li>
+      </ul>
+
+      <h4>Idiomas con Soporte Limitado:</h4>
+      <ul>
+        <li><strong>Lenguas Indígenas</strong>: Muchas lenguas nativas tienen soporte limitado o nulo</li>
+        <li><strong>Idiomas Minoritarios</strong>: Pueden faltar datos de localización completos</li>
+        <li><strong>Variantes Dialectales</strong>: Diferencias regionales pueden no estar implementadas</li>
+      </ul>
+
+      <details>
+        <summary>Ver estrategias para manejar limitaciones</summary>
+        <pre><code>// Sistema robusto de manejo de fallbacks
+class LocaleManager {
+  constructor() {
+    this.supportCache = new Map();
+    this.fallbackChains = new Map();
+    this.initializeFallbackChains();
+  }
+
+  initializeFallbackChains() {
+    // Definir cadenas de fallback por idioma
+    this.fallbackChains.set('es', ['es-ES', 'es', 'en-US']);
+    this.fallbackChains.set('es-MX', ['es-MX', 'es-ES', 'es', 'en-US']);
+    this.fallbackChains.set('es-AR', ['es-AR', 'es-ES', 'es', 'en-US']);
+    this.fallbackChains.set('en', ['en-US', 'en', 'en-GB']);
+    this.fallbackChains.set('en-GB', ['en-GB', 'en-US', 'en']);
+    this.fallbackChains.set('fr-CA', ['fr-CA', 'fr-FR', 'fr', 'en-US']);
+    this.fallbackChains.set('pt-BR', ['pt-BR', 'pt-PT', 'pt', 'es-ES', 'en-US']);
+    
+    // Idiomas con escritura RTL
+    this.fallbackChains.set('ar', ['ar-SA', 'ar', 'en-US']);
+    this.fallbackChains.set('he', ['he-IL', 'he', 'en-US']);
+    this.fallbackChains.set('fa', ['fa-IR', 'fa', 'ar', 'en-US']);
+    
+    // Idiomas asiáticos
+    this.fallbackChains.set('zh', ['zh-CN', 'zh-Hans-CN', 'zh', 'en-US']);
+    this.fallbackChains.set('zh-TW', ['zh-TW', 'zh-Hant-TW', 'zh-CN', 'zh', 'en-US']);
+    this.fallbackChains.set('ja', ['ja-JP', 'ja', 'en-US']);
+    this.fallbackChains.set('ko', ['ko-KR', 'ko', 'en-US']);
+  }
+
+  checkSupport(locale, apiType = 'NumberFormat') {
+    const cacheKey = `${locale}-${apiType}`;
+    
+    if (this.supportCache.has(cacheKey)) {
+      return this.supportCache.get(cacheKey);
+    }
+
+    let result;
+    try {
+      const API = Intl[apiType];
+      if (!API) {
+        result = { supported: false, reason: 'API not available' };
+      } else {
+        const instance = new API(locale);
+        const resolved = instance.resolvedOptions();
+        
+        result = {
+          supported: true,
+          resolvedLocale: resolved.locale,
+          fallback: resolved.locale !== locale
+        };
+      }
+    } catch (error) {
+      result = {
+        supported: false,
+        reason: error.message,
+        error: error
+      };
+    }
+
+    this.supportCache.set(cacheKey, result);
+    return result;
+  }
+
+  findBestLocale(requestedLocale, apiType = 'NumberFormat') {
+    // Primero probar el locale solicitado
+    const directSupport = this.checkSupport(requestedLocale, apiType);
+    if (directSupport.supported) {
+      return {
+        locale: requestedLocale,
+        resolved: directSupport.resolvedLocale,
+        fallback: directSupport.fallback
+      };
+    }
+
+    // Obtener cadena de fallback
+    const baseLanguage = requestedLocale.split('-')[0];
+    const fallbackChain = this.fallbackChains.get(requestedLocale) || 
+                         this.fallbackChains.get(baseLanguage) || 
+                         ['en-US'];
+
+    // Probar cada locale en la cadena de fallback
+    for (const fallbackLocale of fallbackChain) {
+      const support = this.checkSupport(fallbackLocale, apiType);
+      if (support.supported) {
+        return {
+          locale: fallbackLocale,
+          resolved: support.resolvedLocale,
+          fallback: true,
+          originalRequest: requestedLocale
+        };
+      }
+    }
+
+    // Fallback extremo
+    return {
+      locale: 'en-US',
+      resolved: 'en-US',
+      fallback: true,
+      originalRequest: requestedLocale,
+      extreme: true
+    };
+  }
+
+  createFormatter(requestedLocale, apiType, options = {}) {
+    const best = this.findBestLocale(requestedLocale, apiType);
+    const API = Intl[apiType];
+    
+    try {
+      const formatter = new API(best.locale, options);
+      
+      return {
+        formatter,
+        metadata: {
+          requested: requestedLocale,
+          used: best.locale,
+          resolved: best.resolved,
+          isFallback: best.fallback
+        }
+      };
+    } catch (error) {
+      // Fallback extremo con configuración mínima
+      const fallbackFormatter = new API('en-US', {});
+      
+      return {
+        formatter: fallbackFormatter,
+        metadata: {
+          requested: requestedLocale,
+          used: 'en-US',
+          resolved: 'en-US',
+          isFallback: true,
+          extreme: true,
+          error: error.message
+        }
+      };
+    }
+  }
+}
+
+// Uso del LocaleManager
+const localeManager = new LocaleManager();
+
+// Ejemplo 1: Formatear número con fallback automático
+const userLocale = 'es-CL'; // Usuario de Chile
+const numberResult = localeManager.createFormatter(userLocale, 'NumberFormat', {
+  style: 'currency',
+  currency: 'CLP'
+});
+
+console.log('Número:', numberResult.formatter.format(1234.56));
+console.log('Metadata:', numberResult.metadata);
+
+// Ejemplo 2: Formatear fecha
+const dateResult = localeManager.createFormatter(userLocale, 'DateTimeFormat', {
+  dateStyle: 'full'
+});
+
+console.log('Fecha:', dateResult.formatter.format(new Date()));
+console.log('Metadata:', dateResult.metadata);
+
+// Ejemplo 3: Idioma no soportado
+const unsupportedResult = localeManager.createFormatter('xx-XX', 'NumberFormat');
+console.log('Fallback extremo:', unsupportedResult.metadata);</code></pre>
+      </details>
+
+      <h3 id="rtl-support">12.4 Consideraciones para Idiomas RTL</h3>
+      <p>Los idiomas de derecha a izquierda requieren consideraciones especiales más allá del formateo de texto:</p>
+
+      <h4>Aspectos Técnicos de RTL:</h4>
+      <ul>
+        <li><strong>Dirección del texto</strong>: Automática con CSS <code>dir="rtl"</code></li>
+        <li><strong>Números y fechas</strong>: Pueden requerir formateo especial</li>
+        <li><strong>Interfaces de usuario</strong>: Layouts deben adaptarse</li>
+        <li><strong>Iconos y símbolos</strong>: Pueden necesitar rotación o cambio de posición</li>
+      </ul>
+
+      <details>
+        <summary>Ver implementación completa para soporte RTL</summary>
+        <pre><code>// Sistema completo de soporte RTL
+class RTLSupportManager {
+  constructor() {
+    this.rtlLanguages = new Set([
+      'ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ku', 'dv'
+    ]);
+    
+    this.rtlRegions = new Map([
+      ['ar', ['SA', 'AE', 'BH', 'DZ', 'EG', 'IQ', 'JO', 'KW', 'LB', 'LY', 'MA', 'OM', 'PS', 'QA', 'SY', 'TN', 'YE']],
+      ['he', ['IL']],
+      ['fa', ['IR', 'AF']],
+      ['ur', ['PK']]
+    ]);
+  }
+
+  isRTL(locale) {
+    const lang = locale.split('-')[0].toLowerCase();
+    return this.rtlLanguages.has(lang);
+  }
+
+  getTextDirection(locale) {
+    return this.isRTL(locale) ? 'rtl' : 'ltr';
+  }
+
+  formatForRTL(value, locale, type = 'number') {
+    const isRTL = this.isRTL(locale);
+    
+    switch (type) {
+      case 'number':
+        return this.formatNumber(value, locale, isRTL);
+      case 'currency':
+        return this.formatCurrency(value, locale, isRTL);
+      case 'date':
+        return this.formatDate(value, locale, isRTL);
+      case 'percentage':
+        return this.formatPercentage(value, locale, isRTL);
+      default:
+        return value.toString();
+    }
+  }
+
+  formatNumber(value, locale, isRTL) {
+    const formatter = new Intl.NumberFormat(locale);
+    const formatted = formatter.format(value);
+    
+    // Para idiomas RTL, algunos navegadores pueden necesitar ajustes
+    if (isRTL) {
+      // Aplicar marca de dirección RTL si es necesario
+      return `\u202E${formatted}\u202C`;
+    }
+    
+    return formatted;
+  }
+
+  formatCurrency(value, locale, isRTL) {
+    // Detectar moneda por región
+    const region = locale.split('-')[1]?.toUpperCase();
+    const currencyMap = {
+      'SA': 'SAR', 'AE': 'AED', 'EG': 'EGP', 'IL': 'ILS',
+      'IR': 'IRR', 'PK': 'PKR', 'IQ': 'IQD', 'JO': 'JOD'
+    };
+    
+    const currency = currencyMap[region] || 'USD';
+    const formatter = new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: currency
+    });
+    
+    return formatter.format(value);
+  }
+
+  formatDate(date, locale, isRTL) {
+    const formatter = new Intl.DateTimeFormat(locale, {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      weekday: 'long'
+    });
+    
+    return formatter.format(date);
+  }
+
+  formatPercentage(value, locale, isRTL) {
+    const formatter = new Intl.NumberFormat(locale, {
+      style: 'percent'
+    });
+    
+    return formatter.format(value);
+  }
+
+  generateRTLStyles(locale) {
+    const isRTL = this.isRTL(locale);
+    
+    if (!isRTL) return '';
+    
+    return `
+      body {
+        direction: rtl;
+        text-align: right;
+      }
+      
+      .number, .currency, .percentage {
+        direction: ltr;
+        text-align: left;
+        display: inline-block;
+      }
+      
+      .button-group {
+        flex-direction: row-reverse;
+      }
+      
+      .sidebar {
+        left: auto;
+        right: 0;
+      }
+      
+      .icon-arrow-right::before {
+        content: "←";
+      }
+      
+      .icon-arrow-left::before {
+        content: "→";
+      }
+    `;
+  }
+
+  adaptUIForLocale(locale) {
+    const isRTL = this.isRTL(locale);
+    
+    // Configurar atributos HTML
+    document.documentElement.setAttribute('dir', this.getTextDirection(locale));
+    document.documentElement.setAttribute('lang', locale);
+    
+    // Aplicar estilos RTL si es necesario
+    const existingRTLStyles = document.getElementById('rtl-styles');
+    if (existingRTLStyles) {
+      existingRTLStyles.remove();
+    }
+    
+    if (isRTL) {
+      const styleSheet = document.createElement('style');
+      styleSheet.id = 'rtl-styles';
+      styleSheet.textContent = this.generateRTLStyles(locale);
+      document.head.appendChild(styleSheet);
+    }
+    
+    // Notificar a frameworks sobre el cambio
+    window.dispatchEvent(new CustomEvent('localeChanged', {
+      detail: { locale, isRTL, direction: this.getTextDirection(locale) }
+    }));
+  }
+}
+
+// Uso del RTLSupportManager
+const rtlManager = new RTLSupportManager();
+
+// Función para cambiar idioma completo
+function changeLanguage(newLocale) {
+  // Adaptar UI para RTL/LTR
+  rtlManager.adaptUIForLocale(newLocale);
+  
+  // Formatear contenido existente
+  const amount = 1234.56;
+  const date = new Date();
+  
+  console.log('Número:', rtlManager.formatForRTL(amount, newLocale, 'number'));
+  console.log('Moneda:', rtlManager.formatForRTL(amount, newLocale, 'currency'));
+  console.log('Fecha:', rtlManager.formatForRTL(date, newLocale, 'date'));
+  console.log('Porcentaje:', rtlManager.formatForRTL(0.75, newLocale, 'percentage'));
+  
+  // Verificar dirección
+  console.log('Dirección:', rtlManager.getTextDirection(newLocale));
+  console.log('Es RTL:', rtlManager.isRTL(newLocale));
+}
+
+// Ejemplos
+changeLanguage('ar-SA'); // Árabe de Arabia Saudí
+changeLanguage('he-IL'); // Hebreo de Israel
+changeLanguage('fa-IR'); // Persa/Farsi de Irán
+changeLanguage('es-ES'); // Español de España (vuelta a LTR)</code></pre>
+      </details>
+
+      <h3 id="fallback-deteccion">12.5 Estrategias de Fallback y Detección</h3>
+
+      <h4>Mejores Prácticas para Detección de Idioma:</h4>
+      <ul>
+        <li><strong>Preferencias del usuario</strong>: <code>navigator.languages</code></li>
+        <li><strong>Configuración de cuenta</strong>: Almacenada en el servidor</li>
+        <li><strong>Geolocalización</strong>: Como respaldo cuando sea apropiado</li>
+        <li><strong>Detección automática</strong>: Basada en patrones de uso</li>
+      </ul>
+
+      <details>
+        <summary>Ver sistema completo de detección y fallback</summary>
+        <pre><code>// Sistema avanzado de detección de idioma
+class LanguageDetectionSystem {
+  constructor() {
+    this.supportedLocales = [
+      'es-ES', 'es-MX', 'es-AR', 'es-CO', 'es-CL', 'es-PE',
+      'en-US', 'en-GB', 'en-CA', 'en-AU',
+      'fr-FR', 'fr-CA', 'de-DE', 'it-IT',
+      'pt-BR', 'pt-PT', 'ru-RU', 'ja-JP',
+      'zh-CN', 'zh-TW', 'ko-KR', 'ar-SA', 'hi-IN'
+    ];
+    
+    this.regionToLanguage = new Map([
+      ['US', 'en-US'], ['GB', 'en-GB'], ['CA', 'en-CA'], ['AU', 'en-AU'],
+      ['ES', 'es-ES'], ['MX', 'es-MX'], ['AR', 'es-AR'], ['CO', 'es-CO'],
+      ['FR', 'fr-FR'], ['DE', 'de-DE'], ['IT', 'it-IT'],
+      ['BR', 'pt-BR'], ['PT', 'pt-PT'], ['RU', 'ru-RU'],
+      ['JP', 'ja-JP'], ['CN', 'zh-CN'], ['TW', 'zh-TW'], ['KR', 'ko-KR'],
+      ['SA', 'ar-SA'], ['IN', 'hi-IN']
+    ]);
+  }
+
+  async detectUserLanguage() {
+    const detectionMethods = [
+      () => this.getUserPreferences(),
+      () => this.getStoredPreference(),
+      () => this.getBrowserLanguages(),
+      () => this.getGeolocationLanguage(),
+      () => this.getDefaultFallback()
+    ];
+
+    for (const method of detectionMethods) {
+      try {
+        const result = await method();
+        if (result && this.isSupported(result)) {
+          return {
+            locale: result,
+            method: method.name,
+            confidence: this.getConfidenceScore(method.name)
+          };
+        }
+      } catch (error) {
+        console.warn(`Método ${method.name} falló:`, error);
+      }
+    }
+
+    return {
+      locale: 'en-US',
+      method: 'ultimate_fallback',
+      confidence: 0.1
+    };
+  }
+
+  getUserPreferences() {
+    // Simular obtención de preferencias del usuario autenticado
+    const userSettings = localStorage.getItem('userLanguagePreference');
+    return userSettings ? JSON.parse(userSettings).locale : null;
+  }
+
+  getStoredPreference() {
+    return localStorage.getItem('preferredLanguage');
+  }
+
+  getBrowserLanguages() {
+    const languages = navigator.languages || [navigator.language];
+    
+    for (const lang of languages) {
+      // Probar primero el idioma completo
+      if (this.isSupported(lang)) {
+        return lang;
+      }
+      
+      // Luego probar solo el código de idioma
+      const baseLang = lang.split('-')[0];
+      const matchingLocale = this.supportedLocales.find(locale => 
+        locale.startsWith(baseLang + '-')
+      );
+      
+      if (matchingLocale) {
+        return matchingLocale;
+      }
+    }
+    
+    return null;
+  }
+
+  async getGeolocationLanguage() {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) {
+        reject(new Error('Geolocation not available'));
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        position => {
+          // En una implementación real, usarías un servicio de geocodificación
+          // Para el ejemplo, simulamos la detección
+          this.simulateRegionDetection(position)
+            .then(region => {
+              const locale = this.regionToLanguage.get(region);
+              resolve(locale);
+            })
+            .catch(reject);
+        },
+        error => reject(error),
+        { timeout: 5000 }
+      );
+    });
+  }
+
+  async simulateRegionDetection(position) {
+    // Simulación - en producción usarías un servicio real
+    const lat = position.coords.latitude;
+    const lng = position.coords.longitude;
+    
+    // Simplificación extrema para el ejemplo
+    if (lat > 40 && lat < 50 && lng > -10 && lng < 10) return 'ES'; // España aproximada
+    if (lat > 25 && lat < 49 && lng > -125 && lng < -65) return 'US'; // USA aproximada
+    if (lat > 45 && lat < 60 && lng > -80 && lng < -60) return 'CA'; // Canadá aproximada
+    
+    return 'US'; // Fallback
+  }
+
+  getDefaultFallback() {
+    return 'en-US';
+  }
+
+  isSupported(locale) {
+    return this.supportedLocales.includes(locale);
+  }
+
+  getConfidenceScore(method) {
+    const scores = {
+      'getUserPreferences': 0.9,
+      'getStoredPreference': 0.8,
+      'getBrowserLanguages': 0.7,
+      'getGeolocationLanguage': 0.4,
+      'getDefaultFallback': 0.1
+    };
+    
+    return scores[method] || 0.1;
+  }
+
+  async getBestLocales(count = 3) {
+    const detected = await this.detectUserLanguage();
+    const alternatives = [];
+    
+    // Agregar variantes del mismo idioma
+    const baseLang = detected.locale.split('-')[0];
+    const sameLanguageLocales = this.supportedLocales
+      .filter(locale => locale.startsWith(baseLang + '-') && locale !== detected.locale)
+      .slice(0, 2);
+    
+    alternatives.push(...sameLanguageLocales.map(locale => ({
+      locale,
+      method: 'language_variant',
+      confidence: detected.confidence * 0.8
+    })));
+
+    // Agregar idiomas comunes como fallback
+    const commonFallbacks = ['en-US', 'es-ES', 'fr-FR']
+      .filter(locale => locale !== detected.locale && !alternatives.some(alt => alt.locale === locale))
+      .slice(0, count - alternatives.length - 1);
+
+    alternatives.push(...commonFallbacks.map(locale => ({
+      locale,
+      method: 'common_fallback',
+      confidence: 0.3
+    })));
+
+    return [detected, ...alternatives.slice(0, count - 1)];
+  }
+
+  saveUserPreference(locale) {
+    if (this.isSupported(locale)) {
+      localStorage.setItem('preferredLanguage', locale);
+      localStorage.setItem('userLanguagePreference', JSON.stringify({
+        locale,
+        timestamp: Date.now(),
+        method: 'user_selection'
+      }));
+      
+      return true;
+    }
+    
+    return false;
+  }
+}
+
+// Uso del sistema de detección
+const languageDetector = new LanguageDetectionSystem();
+
+// Función principal para inicializar la aplicación
+async function initializeAppLanguage() {
+  try {
+    const detectionResult = await languageDetector.detectUserLanguage();
+    
+    console.log('Idioma detectado:', detectionResult);
+    
+    // Obtener alternativas
+    const alternatives = await languageDetector.getBestLocales(3);
+    console.log('Alternativas disponibles:', alternatives);
+    
+    // Configurar la aplicación con el idioma detectado
+    await configureAppForLocale(detectionResult.locale);
+    
+    // Mostrar opciones al usuario si la confianza es baja
+    if (detectionResult.confidence < 0.6) {
+      showLanguageSelector(alternatives);
+    }
+    
+  } catch (error) {
+    console.error('Error en detección de idioma:', error);
+    // Fallback a idioma por defecto
+    await configureAppForLocale('en-US');
+  }
+}
+
+async function configureAppForLocale(locale) {
+  // Configurar formatters globales
+  window.appFormatters = {
+    number: new Intl.NumberFormat(locale),
+    currency: new Intl.NumberFormat(locale, { 
+      style: 'currency', 
+      currency: getCurrencyForLocale(locale) 
+    }),
+    date: new Intl.DateTimeFormat(locale, { 
+      dateStyle: 'medium' 
+    }),
+    time: new Intl.DateTimeFormat(locale, { 
+      timeStyle: 'short' 
+    })
+  };
+  
+  // Configurar RTL si es necesario
+  if (['ar', 'he', 'fa'].some(lang => locale.startsWith(lang))) {
+    document.documentElement.setAttribute('dir', 'rtl');
+  }
+  
+  // Cargar traducciones si es necesario
+  await loadTranslations(locale);
+  
+  console.log(`Aplicación configurada para: ${locale}`);
+}
+
+function getCurrencyForLocale(locale) {
+  const currencyMap = {
+    'es-ES': 'EUR', 'es-MX': 'MXN', 'es-AR': 'ARS',
+    'en-US': 'USD', 'en-GB': 'GBP', 'en-CA': 'CAD',
+    'fr-FR': 'EUR', 'fr-CA': 'CAD',
+    'de-DE': 'EUR', 'it-IT': 'EUR',
+    'pt-BR': 'BRL', 'pt-PT': 'EUR',
+    'ja-JP': 'JPY', 'zh-CN': 'CNY', 'ko-KR': 'KRW',
+    'ar-SA': 'SAR', 'hi-IN': 'INR'
+  };
+  
+  return currencyMap[locale] || 'USD';
+}
+
+async function loadTranslations(locale) {
+  // Simular carga de traducciones
+  console.log(`Cargando traducciones para: ${locale}`);
+  return new Promise(resolve => setTimeout(resolve, 100));
+}
+
+function showLanguageSelector(alternatives) {
+  console.log('Mostrando selector de idioma:', alternatives);
+  // Aquí implementarías la UI para que el usuario elija
+}
+
+// Inicializar la aplicación
+initializeAppLanguage();</code></pre>
+      </details>
+
+      <h3 id="pruebas-validacion">12.6 Pruebas y Validación</h3>
+      <p>Es fundamental probar la internacionalización con diferentes idiomas y regiones:</p>
+
+      <h4>Estrategias de Testing:</h4>
+      <ul>
+        <li><strong>Testing automatizado</strong>: Verificar formateo para locales clave</li>
+        <li><strong>Testing visual</strong>: Revisar layouts con idiomas RTL y textos largos</li>
+        <li><strong>Testing de rendimiento</strong>: Medir impacto de múltiples formatters</li>
+        <li><strong>Testing de accesibilidad</strong>: Verificar lectores de pantalla con diferentes idiomas</li>
+      </ul>
+
+      <details>
+        <summary>Ver suite de pruebas para internacionalización</summary>
+        <pre><code>// Suite de pruebas para internacionalización
+class InternationalizationTestSuite {
+  constructor() {
+    this.testLocales = [
+      'es-ES', 'es-MX', 'en-US', 'en-GB', 'fr-FR', 'de-DE',
+      'ar-SA', 'he-IL', 'ja-JP', 'zh-CN', 'hi-IN', 'pt-BR'
+    ];
+    
+    this.testData = {
+      numbers: [1234.56, -1234.56, 0, 0.1, 1000000, 0.00001],
+      dates: [
+        new Date('2024-01-01T12:00:00Z'),
+        new Date('2024-12-25T23:59:59Z'),
+        new Date('2024-06-15T06:30:00Z')
+      ],
+      currencies: [100, 1234.56, 0.99, 1000000],
+      lists: [
+        ['uno'],
+        ['uno', 'dos'],
+        ['uno', 'dos', 'tres'],
+        ['uno', 'dos', 'tres', 'cuatro', 'cinco']
+      ]
+    };
+  }
+
+  async runAllTests() {
+    const results = {
+      passed: 0,
+      failed: 0,
+      errors: [],
+      details: new Map()
+    };
+
+    for (const locale of this.testLocales) {
+      console.log(`Probando locale: ${locale}`);
+      
+      try {
+        const localeResults = await this.testLocale(locale);
+        results.details.set(locale, localeResults);
+        
+        if (localeResults.success) {
+          results.passed++;
+        } else {
+          results.failed++;
+          results.errors.push({
+            locale,
+            errors: localeResults.errors
+          });
+        }
+      } catch (error) {
+        results.failed++;
+        results.errors.push({
+          locale,
+          criticalError: error.message
+        });
+      }
+    }
+
+    return results;
+  }
+
+  async testLocale(locale) {
+    const results = {
+      locale,
+      success: true,
+      errors: [],
+      tests: {
+        numberFormat: this.testNumberFormat(locale),
+        dateFormat: this.testDateFormat(locale),
+        currencyFormat: this.testCurrencyFormat(locale),
+        listFormat: this.testListFormat(locale),
+        collator: this.testCollator(locale),
+        rtlSupport: this.testRTLSupport(locale)
+      }
+    };
+
+    // Ejecutar todas las pruebas
+    for (const [testName, testPromise] of Object.entries(results.tests)) {
+      try {
+        const testResult = await testPromise;
+        if (!testResult.success) {
+          results.success = false;
+          results.errors.push({
+            test: testName,
+            errors: testResult.errors
+          });
+        }
+      } catch (error) {
+        results.success = false;
+        results.errors.push({
+          test: testName,
+          error: error.message
+        });
+      }
+    }
+
+    return results;
+  }
+
+  testNumberFormat(locale) {
+    const errors = [];
+    
+    try {
+      const formatter = new Intl.NumberFormat(locale);
+      
+      for (const number of this.testData.numbers) {
+        const formatted = formatter.format(number);
+        
+        // Verificaciones básicas
+        if (typeof formatted !== 'string') {
+          errors.push(`Número ${number} no se formateó como string`);
+        }
+        
+        if (formatted.length === 0) {
+          errors.push(`Número ${number} resultó en string vacío`);
+        }
+        
+        // Verificar que números negativos tengan indicador
+        if (number < 0 && !formatted.includes('-') && !formatted.includes('(')) {
+          errors.push(`Número negativo ${number} no tiene indicador: ${formatted}`);
+        }
+      }
+      
+      // Probar opciones específicas
+      const currencyFormatter = new Intl.NumberFormat(locale, {
+        style: 'currency',
+        currency: 'USD'
+      });
+      
+      const currencyFormatted = currencyFormatter.format(1234.56);
+      if (!currencyFormatted.includes('$') && !currencyFormatted.includes('USD')) {
+        errors.push(`Formato de moneda no contiene símbolo: ${currencyFormatted}`);
+      }
+      
+    } catch (error) {
+      errors.push(`Error en NumberFormat: ${error.message}`);
+    }
+
+    return {
+      success: errors.length === 0,
+      errors
+    };
+  }
+
+  testDateFormat(locale) {
+    const errors = [];
+    
+    try {
+      const formatter = new Intl.DateTimeFormat(locale);
+      
+      for (const date of this.testData.dates) {
+        const formatted = formatter.format(date);
+        
+        if (typeof formatted !== 'string') {
+          errors.push(`Fecha ${date} no se formateó como string`);
+        }
+        
+        if (formatted.length === 0) {
+          errors.push(`Fecha ${date} resultó en string vacío`);
+        }
+        
+        // Verificar que contiene números (año, día, etc.)
+        if (!/\d/.test(formatted)) {
+          errors.push(`Fecha formateada no contiene números: ${formatted}`);
+        }
+      }
+      
+      // Probar diferentes estilos
+      const longFormatter = new Intl.DateTimeFormat(locale, {
+        dateStyle: 'full'
+      });
+      
+      const longFormatted = longFormatter.format(this.testData.dates[0]);
+      if (longFormatted.length < 10) {
+        errors.push(`Formato largo muy corto: ${longFormatted}`);
+      }
+      
+    } catch (error) {
+      errors.push(`Error en DateTimeFormat: ${error.message}`);
+    }
+
+    return {
+      success: errors.length === 0,
+      errors
+    };
+  }
+
+  testCurrencyFormat(locale) {
+    const errors = [];
+    
+    try {
+      const currencies = ['USD', 'EUR', 'JPY'];
+      
+      for (const currency of currencies) {
+        try {
+          const formatter = new Intl.NumberFormat(locale, {
+            style: 'currency',
+            currency: currency
+          });
+          
+          for (const amount of this.testData.currencies) {
+            const formatted = formatter.format(amount);
+            
+            if (typeof formatted !== 'string') {
+              errors.push(`Moneda ${currency} ${amount} no se formateó como string`);
+            }
+            
+            // Verificar que contiene algún indicador de moneda
+            const hasCurrencyIndicator = 
+              formatted.includes('$') || 
+              formatted.includes('€') || 
+              formatted.includes('¥') ||
+              formatted.includes(currency);
+              
+            if (!hasCurrencyIndicator) {
+              errors.push(`Formato de moneda sin indicador: ${formatted}`);
+            }
+          }
+        } catch (currencyError) {
+          // Algunas combinaciones de locale/moneda pueden no estar soportadas
+          if (!currencyError.message.includes('Invalid currency code')) {
+            errors.push(`Error con moneda ${currency}: ${currencyError.message}`);
+          }
+        }
+      }
+      
+    } catch (error) {
+      errors.push(`Error general en formato de moneda: ${error.message}`);
+    }
+
+    return {
+      success: errors.length === 0,
+      errors
+    };
+  }
+
+  testListFormat(locale) {
+    const errors = [];
+    
+    try {
+      const formatter = new Intl.ListFormat(locale, {
+        style: 'long',
+        type: 'conjunction'
+      });
+      
+      for (const list of this.testData.lists) {
+        const formatted = formatter.format(list);
+        
+        if (typeof formatted !== 'string') {
+          errors.push(`Lista ${list} no se formateó como string`);
+        }
+        
+        // Verificar que contiene todos los elementos
+        for (const item of list) {
+          if (!formatted.includes(item)) {
+            errors.push(`Lista formateada no contiene "${item}": ${formatted}`);
+          }
+        }
+        
+        // Para listas de más de 2 elementos, debe tener conectores
+        if (list.length > 2) {
+          const hasConnectors = 
+            formatted.includes(',') || 
+            formatted.includes('y') ||
+            formatted.includes('and') ||
+            formatted.includes('et') ||
+            formatted.includes('und');
+            
+          if (!hasConnectors) {
+            errors.push(`Lista larga sin conectores: ${formatted}`);
+          }
+        }
+      }
+      
+    } catch (error) {
+      errors.push(`Error en ListFormat: ${error.message}`);
+    }
+
+    return {
+      success: errors.length === 0,
+      errors
+    };
+  }
+
+  testCollator(locale) {
+    const errors = [];
+    
+    try {
+      const collator = new Intl.Collator(locale);
+      const testStrings = ['a', 'b', 'A', 'B', 'á', 'ñ'];
+      
+      // Probar que la comparación funciona
+      for (let i = 0; i < testStrings.length; i++) {
+        for (let j = i + 1; j < testStrings.length; j++) {
+          const result = collator.compare(testStrings[i], testStrings[j]);
+          
+          if (typeof result !== 'number') {
+            errors.push(`Comparación no devolvió número: ${testStrings[i]} vs ${testStrings[j]}`);
+          }
+          
+          if (result < -1 || result > 1) {
+            errors.push(`Comparación fuera de rango: ${result}`);
+          }
+        }
+      }
+      
+      // Probar ordenación
+      const sorted = [...testStrings].sort(collator.compare);
+      if (sorted.length !== testStrings.length) {
+        errors.push('Ordenación cambió la longitud del array');
+      }
+      
+    } catch (error) {
+      errors.push(`Error en Collator: ${error.message}`);
+    }
+
+    return {
+      success: errors.length === 0,
+      errors
+    };
+  }
+
+  testRTLSupport(locale) {
+    const errors = [];
+    const isRTL = ['ar', 'he', 'fa'].some(lang => locale.startsWith(lang));
+    
+    try {
+      if (isRTL) {
+        // Probar que el formateo funciona correctamente para RTL
+        const numberFormatter = new Intl.NumberFormat(locale);
+        const formatted = numberFormatter.format(1234.56);
+        
+        // Verificar que el número se formateó
+        if (!formatted.includes('1234') && !formatted.includes('١٢٣٤')) {
+          errors.push(`Número RTL no se formateó correctamente: ${formatted}`);
+        }
+        
+        // Probar fecha
+        const dateFormatter = new Intl.DateTimeFormat(locale);
+        const dateFormatted = dateFormatter.format(new Date());
+        
+        if (dateFormatted.length === 0) {
+          errors.push('Fecha RTL resultó vacía');
+        }
+      }
+      
+    } catch (error) {
+      errors.push(`Error en soporte RTL: ${error.message}`);
+    }
+
+    return {
+      success: errors.length === 0,
+      errors
+    };
+  }
+
+  generateReport(results) {
+    const report = {
+      summary: {
+        total: results.passed + results.failed,
+        passed: results.passed,
+        failed: results.failed,
+        successRate: ((results.passed / (results.passed + results.failed)) * 100).toFixed(2) + '%'
+      },
+      failures: results.errors,
+      recommendations: this.generateRecommendations(results)
+    };
+
+    return report;
+  }
+
+  generateRecommendations(results) {
+    const recommendations = [];
+    
+    if (results.failed > 0) {
+      recommendations.push('Implementar fallbacks para locales problemáticos');
+    }
+    
+    if (results.errors.some(e => e.errors?.some(err => err.includes('RTL')))) {
+      recommendations.push('Mejorar soporte para idiomas RTL');
+    }
+    
+    if (results.errors.some(e => e.errors?.some(err => err.includes('currency')))) {
+      recommendations.push('Verificar códigos de moneda para regiones específicas');
+    }
+    
+    return recommendations;
+  }
+}
+
+// Ejecutar las pruebas
+async function runInternationalizationTests() {
+  const testSuite = new InternationalizationTestSuite();
+  
+  console.log('Iniciando pruebas de internacionalización...');
+  const results = await testSuite.runAllTests();
+  const report = testSuite.generateReport(results);
+  
+  console.log('Reporte de pruebas:', report);
+  
+  return report;
+}
+
+// Ejemplo de uso
+runInternationalizationTests().then(report => {
+  if (report.summary.successRate === '100%') {
+    console.log('✅ Todas las pruebas pasaron');
+  } else {
+    console.log('⚠️ Algunas pruebas fallaron:', report.failures);
+    console.log('📋 Recomendaciones:', report.recommendations);
+  }
+});</code></pre>
+      </details>
+
+      <div class="note">
+        <p><strong>Consejo Final:</strong> La internacionalización es un proceso iterativo. Comienza con los idiomas principales de tu audiencia y expande gradualmente. Siempre implementa fallbacks robustos y monitorea el rendimiento con múltiples locales.</p>
+      </div>
+
+      <div id="language-support-demo" class="demo-section">
+        <!-- El contenido se genera dinámicamente -->
+      </div>
+    </section>
+
+    <section id="monedas-soportadas">
+      <h2>13. Lista de Monedas Soportadas por Intl.NumberFormat</h2>
+      <p>Esta sección contiene una lista comprehensiva de las monedas soportadas por la API <code>Intl.NumberFormat</code> con formato <code>style: "currency"</code>, organizadas por regiones geográficas según el estándar ISO 4217.</p>
+      
+      <div class="note">
+        <p><strong>Importante:</strong> La disponibilidad de símbolos y formatos específicos puede variar entre navegadores. Todas las monedas listadas usan códigos ISO 4217 oficiales y deberían funcionar en navegadores modernos.</p>
+      </div>
+
+      <h3>América</h3>
+      <div class="currency-grid">
+        <h4>América del Norte</h4>
+        <ul>
+          <li><strong>USD</strong> - Dólar estadounidense ($) - Estados Unidos</li>
+          <li><strong>CAD</strong> - Dólar canadiense (C$) - Canadá</li>
+          <li><strong>MXN</strong> - Peso mexicano ($) - México</li>
+          <li><strong>GTQ</strong> - Quetzal (Q) - Guatemala</li>
+          <li><strong>BZD</strong> - Dólar beliceño (BZ$) - Belice</li>
+          <li><strong>HNL</strong> - Lempira (L) - Honduras</li>
+          <li><strong>NIO</strong> - Córdoba (C$) - Nicaragua</li>
+          <li><strong>CRC</strong> - Colón costarricense (₡) - Costa Rica</li>
+          <li><strong>PAB</strong> - Balboa (B/.) - Panamá</li>
+          <li><strong>CUP</strong> - Peso cubano ($) - Cuba</li>
+          <li><strong>DOP</strong> - Peso dominicano (RD$) - República Dominicana</li>
+          <li><strong>HTG</strong> - Gourde (G) - Haití</li>
+          <li><strong>JMD</strong> - Dólar jamaiquino (J$) - Jamaica</li>
+        </ul>
+
+        <h4>América del Sur</h4>
+        <ul>
+          <li><strong>BRL</strong> - Real brasileño (R$) - Brasil</li>
+          <li><strong>ARS</strong> - Peso argentino ($) - Argentina</li>
+          <li><strong>CLP</strong> - Peso chileno ($) - Chile</li>
+          <li><strong>COP</strong> - Peso colombiano ($) - Colombia</li>
+          <li><strong>PEN</strong> - Sol peruano (S/) - Perú</li>
+          <li><strong>VES</strong> - Bolívar venezolano (Bs.S) - Venezuela</li>
+          <li><strong>UYU</strong> - Peso uruguayo ($U) - Uruguay</li>
+          <li><strong>PYG</strong> - Guaraní (₲) - Paraguay</li>
+          <li><strong>BOB</strong> - Boliviano (Bs) - Bolivia</li>
+          <li><strong>ECU</strong> - Sucre* - Ecuador (histórica)</li>
+          <li><strong>GYD</strong> - Dólar guyanés (G$) - Guyana</li>
+          <li><strong>SRD</strong> - Dólar surinamés (Sr$) - Surinam</li>
+        </ul>
+      </div>
+
+      <h3>🇪🇺 Europa</h3>
+      <div class="currency-grid">
+        <h4>Zona Euro</h4>
+        <ul>
+          <li><strong>EUR</strong> - Euro (€) - Alemania, España, Francia, Italia, Portugal, Países Bajos, Bélgica, Austria, Irlanda, Finlandia, Grecia, Luxemburgo, Eslovenia, Chipre, Malta, Eslovaquia, Estonia, Letonia, Lituania, Croacia</li>
+        </ul>
+
+        <h4>Otras Monedas Europeas</h4>
+        <ul>
+          <li><strong>GBP</strong> - Libra esterlina (£) - Reino Unido</li>
+          <li><strong>CHF</strong> - Franco suizo (Fr) - Suiza, Liechtenstein</li>
+          <li><strong>NOK</strong> - Corona noruega (kr) - Noruega</li>
+          <li><strong>SEK</strong> - Corona sueca (kr) - Suecia</li>
+          <li><strong>DKK</strong> - Corona danesa (kr) - Dinamarca</li>
+          <li><strong>PLN</strong> - Złoty polaco (zł) - Polonia</li>
+          <li><strong>CZK</strong> - Corona checa (Kč) - República Checa</li>
+          <li><strong>HUF</strong> - Forint húngaro (Ft) - Hungría</li>
+          <li><strong>RON</strong> - Leu rumano (lei) - Rumania</li>
+          <li><strong>BGN</strong> - Lev búlgaro (лв) - Bulgaria</li>
+          <li><strong>HRK</strong> - Kuna croata* (kn) - Croacia (histórica, ahora EUR)</li>
+          <li><strong>RSD</strong> - Dinar serbio (din) - Serbia</li>
+          <li><strong>BAM</strong> - Marco convertible (KM) - Bosnia y Herzegovina</li>
+          <li><strong>MKD</strong> - Denar macedonio (ден) - Macedonia del Norte</li>
+          <li><strong>ALL</strong> - Lek albanés (L) - Albania</li>
+          <li><strong>ISK</strong> - Corona islandesa (kr) - Islandia</li>
+          <li><strong>RUB</strong> - Rublo ruso (₽) - Rusia</li>
+          <li><strong>UAH</strong> - Grivna ucraniana (₴) - Ucrania</li>
+          <li><strong>BYN</strong> - Rublo bielorruso (Br) - Bielorrusia</li>
+          <li><strong>MDL</strong> - Leu moldavo (L) - Moldavia</li>
+          <li><strong>GEL</strong> - Lari georgiano (₾) - Georgia</li>
+          <li><strong>AMD</strong> - Dram armenio (֏) - Armenia</li>
+          <li><strong>AZN</strong> - Manat azerbaiyano (₼) - Azerbaiyán</li>
+        </ul>
+      </div>
+
+      <h3>Asia</h3>
+      <div class="currency-grid">
+        <h4>Asia Oriental</h4>
+        <ul>
+          <li><strong>CNY</strong> - Yuan chino (¥) - China</li>
+          <li><strong>JPY</strong> - Yen japonés (¥) - Japón</li>
+          <li><strong>KRW</strong> - Won surcoreano (₩) - Corea del Sur</li>
+          <li><strong>KPW</strong> - Won norcoreano (₩) - Corea del Norte</li>
+          <li><strong>TWD</strong> - Nuevo dólar taiwanés (NT$) - Taiwán</li>
+          <li><strong>HKD</strong> - Dólar de Hong Kong (HK$) - Hong Kong</li>
+          <li><strong>MOP</strong> - Pataca de Macao (MOP$) - Macao</li>
+          <li><strong>MNT</strong> - Tugrik mongol (₮) - Mongolia</li>
+        </ul>
+
+        <h4>Asia Sudoriental</h4>
+        <ul>
+          <li><strong>SGD</strong> - Dólar singapurense (S$) - Singapur</li>
+          <li><strong>THB</strong> - Baht tailandés (฿) - Tailandia</li>
+          <li><strong>VND</strong> - Dong vietnamita (₫) - Vietnam</li>
+          <li><strong>IDR</strong> - Rupia indonesia (Rp) - Indonesia</li>
+          <li><strong>MYR</strong> - Ringgit malayo (RM) - Malasia</li>
+          <li><strong>PHP</strong> - Peso filipino (₱) - Filipinas</li>
+          <li><strong>BND</strong> - Dólar de Brunéi (B$) - Brunéi</li>
+          <li><strong>KHR</strong> - Riel camboyano (៛) - Camboya</li>
+          <li><strong>LAK</strong> - Kip laosiano (₭) - Laos</li>
+          <li><strong>MMK</strong> - Kyat birmano (K) - Myanmar</li>
+        </ul>
+
+        <h4>Asia del Sur</h4>
+        <ul>
+          <li><strong>INR</strong> - Rupia india (₹) - India</li>
+          <li><strong>PKR</strong> - Rupia pakistaní (Rs) - Pakistán</li>
+          <li><strong>BDT</strong> - Taka bangladesí (৳) - Bangladesh</li>
+          <li><strong>LKR</strong> - Rupia de Sri Lanka (Rs) - Sri Lanka</li>
+          <li><strong>NPR</strong> - Rupia nepalí (Rs) - Nepal</li>
+          <li><strong>BTN</strong> - Ngultrum butanés (Nu) - Bután</li>
+          <li><strong>MVR</strong> - Rufiyaa maldiva (Rf) - Maldivas</li>
+          <li><strong>AFN</strong> - Afgani afgano (؋) - Afganistán</li>
+        </ul>
+
+        <h4>Asia Central</h4>
+        <ul>
+          <li><strong>KZT</strong> - Tenge kazajo (₸) - Kazajistán</li>
+          <li><strong>UZS</strong> - Som uzbeko (сўм) - Uzbekistán</li>
+          <li><strong>TJS</strong> - Somoni tayiko (SM) - Tayikistán</li>
+          <li><strong>KGS</strong> - Som kirguís (с) - Kirguistán</li>
+          <li><strong>TMT</strong> - Manat turcomano (T) - Turkmenistán</li>
+        </ul>
+      </div>
+
+      <h3>Oriente Medio</h3>
+      <div class="currency-grid">
+        <ul>
+          <li><strong>SAR</strong> - Riyal saudí (ر.س) - Arabia Saudí</li>
+          <li><strong>AED</strong> - Dirham de EAU (د.إ) - Emiratos Árabes Unidos</li>
+          <li><strong>QAR</strong> - Riyal catarí (ر.ق) - Catar</li>
+          <li><strong>KWD</strong> - Dinar kuwaití (د.ك) - Kuwait</li>
+          <li><strong>BHD</strong> - Dinar bahreiní (.د.ب) - Baréin</li>
+          <li><strong>OMR</strong> - Rial omaní (ر.ع.) - Omán</li>
+          <li><strong>JOD</strong> - Dinar jordano (د.ا) - Jordania</li>
+          <li><strong>LBP</strong> - Libra libanesa (ل.ل) - Líbano</li>
+          <li><strong>SYP</strong> - Libra siria (ل.س) - Siria</li>
+          <li><strong>IQD</strong> - Dinar iraquí (ع.د) - Irak</li>
+          <li><strong>IRR</strong> - Rial iraní (﷼) - Irán</li>
+          <li><strong>ILS</strong> - Nuevo séquel israelí (₪) - Israel</li>
+          <li><strong>TRY</strong> - Lira turca (₺) - Turquía</li>
+          <li><strong>YER</strong> - Rial yemení (﷼) - Yemen</li>
+        </ul>
+      </div>
+
+      <h3>África</h3>
+      <div class="currency-grid">
+        <h4>África del Norte</h4>
+        <ul>
+          <li><strong>EGP</strong> - Libra egipcia (ج.م) - Egipto</li>
+          <li><strong>LYD</strong> - Dinar libio (ل.د) - Libia</li>
+          <li><strong>TND</strong> - Dinar tunecino (د.ت) - Túnez</li>
+          <li><strong>DZD</strong> - Dinar argelino (د.ج) - Argelia</li>
+          <li><strong>MAD</strong> - Dirham marroquí (د.م.) - Marruecos</li>
+          <li><strong>SDG</strong> - Libra sudanesa (ج.س.) - Sudán</li>
+        </ul>
+
+        <h4>África Occidental</h4>
+        <ul>
+          <li><strong>XOF</strong> - Franco CFA de África Occidental (CFA) - Benín, Burkina Faso, Costa de Marfil, Guinea-Bisáu, Malí, Níger, Senegal, Togo</li>
+          <li><strong>NGN</strong> - Naira nigeriana (₦) - Nigeria</li>
+          <li><strong>GHS</strong> - Cedi ghanés (₵) - Ghana</li>
+          <li><strong>SLL</strong> - Leone sierraleonés (Le) - Sierra Leona</li>
+          <li><strong>LRD</strong> - Dólar liberiano (L$) - Liberia</li>
+          <li><strong>GNF</strong> - Franco guineano (FG) - Guinea</li>
+          <li><strong>GMD</strong> - Dalasi gambiano (D) - Gambia</li>
+          <li><strong>CVE</strong> - Escudo caboverdiano ($) - Cabo Verde</li>
+        </ul>
+
+        <h4>África Oriental</h4>
+        <ul>
+          <li><strong>KES</strong> - Chelín keniano (KSh) - Kenia</li>
+          <li><strong>TZS</strong> - Chelín tanzano (TSh) - Tanzania</li>
+          <li><strong>UGX</strong> - Chelín ugandés (USh) - Uganda</li>
+          <li><strong>RWF</strong> - Franco ruandés (FRw) - Ruanda</li>
+          <li><strong>BIF</strong> - Franco burundés (FBu) - Burundi</li>
+          <li><strong>ETB</strong> - Birr etíope (Br) - Etiopía</li>
+          <li><strong>ERN</strong> - Nakfa eritreo (Nfk) - Eritrea</li>
+          <li><strong>DJF</strong> - Franco yibutiano (Fdj) - Yibuti</li>
+          <li><strong>SOS</strong> - Chelín somalí (S) - Somalia</li>
+          <li><strong>SSP</strong> - Libra sursudanesa (£) - Sudán del Sur</li>
+          <li><strong>SCR</strong> - Rupia seychelense (₨) - Seychelles</li>
+          <li><strong>MUR</strong> - Rupia mauriciana (₨) - Mauricio</li>
+          <li><strong>KMF</strong> - Franco comorense (CF) - Comoras</li>
+          <li><strong>MGA</strong> - Ariary malgache (Ar) - Madagascar</li>
+        </ul>
+
+        <h4>África Central</h4>
+        <ul>
+          <li><strong>XAF</strong> - Franco CFA de África Central (FCFA) - Camerún, República Centroafricana, Chad, República del Congo, Guinea Ecuatorial, Gabón</li>
+          <li><strong>CDF</strong> - Franco congoleño (FC) - República Democrática del Congo</li>
+          <li><strong>AOA</strong> - Kwanza angoleño (Kz) - Angola</li>
+          <li><strong>STP</strong> - Dobra de Santo Tomé (Db) - Santo Tomé y Príncipe</li>
+        </ul>
+
+        <h4>África Austral</h4>
+        <ul>
+          <li><strong>ZAR</strong> - Rand sudafricano (R) - Sudáfrica</li>
+          <li><strong>BWP</strong> - Pula botsuano (P) - Botsuana</li>
+          <li><strong>NAD</strong> - Dólar namibio (N$) - Namibia</li>
+          <li><strong>SZL</strong> - Lilangeni suazi (L) - Eswatini</li>
+          <li><strong>LSL</strong> - Loti lesotense (L) - Lesoto</li>
+          <li><strong>ZMW</strong> - Kwacha zambiano (ZK) - Zambia</li>
+          <li><strong>ZWL</strong> - Dólar zimbabuense* (Z$) - Zimbabue (suspendido)</li>
+          <li><strong>MZN</strong> - Metical mozambiqueño (MT) - Mozambique</li>
+          <li><strong>MWK</strong> - Kwacha malauí (MK) - Malaui</li>
+        </ul>
+      </div>
+
+      <h3>Oceanía</h3>
+      <div class="currency-grid">
+        <ul>
+          <li><strong>AUD</strong> - Dólar australiano (A$) - Australia</li>
+          <li><strong>NZD</strong> - Dólar neozelandés (NZ$) - Nueva Zelanda</li>
+          <li><strong>FJD</strong> - Dólar fiyiano (FJ$) - Fiyi</li>
+          <li><strong>PGK</strong> - Kina papú (K) - Papúa Nueva Guinea</li>
+          <li><strong>SBD</strong> - Dólar de las Islas Salomón (SI$) - Islas Salomón</li>
+          <li><strong>VUV</strong> - Vatu vanuatuense (VT) - Vanuatu</li>
+          <li><strong>WST</strong> - Tala samoano (WS$) - Samoa</li>
+          <li><strong>TOP</strong> - Pa'anga tongano (T$) - Tonga</li>
+          <li><strong>XPF</strong> - Franco CFP (₣) - Polinesia Francesa, Nueva Caledonia, Wallis y Futuna</li>
+        </ul>
+      </div>
+
+      <h3>💎 Metales Preciosos y Commodities</h3>
+      <div class="currency-grid">
+        <ul>
+          <li><strong>XAU</strong> - Oro (troy ounce)</li>
+          <li><strong>XAG</strong> - Plata (troy ounce)</li>
+          <li><strong>XPT</strong> - Platino (troy ounce)</li>
+          <li><strong>XPD</strong> - Paladio (troy ounce)</li>
+        </ul>
+      </div>
+
+      <h3>Notas Importantes</h3>
+      <div class="note-section">
+        <ul>
+          <li><strong>Códigos ISO 4217:</strong> Todos los códigos siguen el estándar internacional ISO 4217</li>
+          <li><strong>Compatibilidad:</strong> La mayoría de navegadores modernos soportan estas monedas</li>
+          <li><strong>Símbolos:</strong> Los símbolos mostrados pueden variar según el navegador y la configuración regional</li>
+          <li><strong>Monedas históricas:</strong> Algunas monedas marcadas con (*) ya no están en uso pero pueden seguir soportadas</li>
+          <li><strong>Actualizaciones:</strong> La lista se actualiza según los cambios en el estándar ISO 4217</li>
+          <li><strong>Precisión decimal:</strong> Algunas monedas (como JPY, KRW) no usan subdivisiones decimales</li>
+        </ul>
+      </div>
+
+      <h3>Ejemplo de Uso Práctico</h3>
+      <details>
+        <summary>Ver código de ejemplo para usar estas monedas</summary>
+        <pre><code>// Función para formatear monedas por región
+function formatCurrencyByRegion(amount, countryCode, locale = 'es-ES') {
+  const currencyMap = {
+    // América
+    'US': 'USD', 'CA': 'CAD', 'MX': 'MXN', 'BR': 'BRL', 'AR': 'ARS',
+    'CL': 'CLP', 'CO': 'COP', 'PE': 'PEN',
+    
+    // Europa
+    'ES': 'EUR', 'DE': 'EUR', 'FR': 'EUR', 'IT': 'EUR', 'PT': 'EUR',
+    'GB': 'GBP', 'CH': 'CHF', 'NO': 'NOK', 'SE': 'SEK', 'DK': 'DKK',
+    'PL': 'PLN', 'CZ': 'CZK', 'HU': 'HUF', 'RU': 'RUB',
+    
+    // Asia
+    'CN': 'CNY', 'JP': 'JPY', 'KR': 'KRW', 'IN': 'INR', 'SG': 'SGD',
+    'TH': 'THB', 'ID': 'IDR', 'MY': 'MYR', 'PH': 'PHP',
+    
+    // Oriente Medio
+    'SA': 'SAR', 'AE': 'AED', 'QA': 'QAR', 'KW': 'KWD', 'IL': 'ILS',
+    'TR': 'TRY',
+    
+    // África
+    'ZA': 'ZAR', 'EG': 'EGP', 'NG': 'NGN', 'KE': 'KES', 'MA': 'MAD',
+    
+    // Oceanía
+    'AU': 'AUD', 'NZ': 'NZD'
+  };
+  
+  const currency = currencyMap[countryCode] || 'USD';
+  
+  const formatter = new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: currency,
+    currencyDisplay: 'symbol'
+  });
+  
+  return {
+    formatted: formatter.format(amount),
+    currency: currency,
+    locale: locale
+  };
+}
+
+// Ejemplos de uso
+console.log(formatCurrencyByRegion(1234.56, 'US'));  // $1,234.56
+console.log(formatCurrencyByRegion(1234.56, 'ES'));  // 1.234,56 €
+console.log(formatCurrencyByRegion(1234.56, 'JP'));  // ¥1,235
+console.log(formatCurrencyByRegion(1234.56, 'SA'));  // ١٬٢٣٤٫٥٦ ر.س
+
+// Verificar soporte de moneda
+function isCurrencySupported(currencyCode, locale = 'en-US') {
+  try {
+    const formatter = new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: currencyCode
+    });
+    
+    const testResult = formatter.format(100);
+    return {
+      supported: true,
+      example: testResult,
+      resolvedOptions: formatter.resolvedOptions()
+    };
+  } catch (error) {
+    return {
+      supported: false,
+      error: error.message
+    };
+  }
+}
+
+// Probar múltiples monedas
+const currencies = ['USD', 'EUR', 'JPY', 'GBP', 'CNY', 'INR', 'BTC'];
+currencies.forEach(currency => {
+  const result = isCurrencySupported(currency);
+  console.log(`${currency}: ${result.supported ? '✅' : '❌'} ${result.example || result.error}`);
+});</code></pre>
+      </details>
+
+      <div class="note">
+        <p><strong>Consejo de Desarrollo:</strong> Siempre valida el soporte de monedas específicas en tu aplicación, ya que algunas combinaciones de locale/moneda pueden no estar disponibles en todos los navegadores.</p>
+      </div>
+    </section>
+    
+    <section id="recursos-referencias">
+      <h2>Recursos y Referencias</h2>
+      
+      <h3>Documentación Oficial</h3>
+      <ul>
+        <li><a href="https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Intl" target="_blank">MDN - Intl en Español</a></li>
+        <li><a href="https://tc39.es/ecma402/" target="_blank">Especificación ECMAScript Internationalization API</a></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl" target="_blank">MDN - Intl en Inglés</a></li>
+      </ul>
+      
+      <h3>Soporte de Navegadores</h3>
+      <ul>
+        <li><a href="https://caniuse.com/internationalization" target="_blank">Can I Use - Intl API</a></li>
+        <li><a href="https://kangax.github.io/compat-table/esintl/" target="_blank">ECMAScript Intl Compatibility Table</a></li>
+        <li><a href="https://test262.fyi/" target="_blank">Test262 - JavaScript Test Suite</a></li>
+      </ul>
+      
+      <h3>Herramientas y Librerías</h3>
+      <ul>
+        <li><a href="https://formatjs.io/" target="_blank">FormatJS - Intl polyfills y herramientas</a></li>
+        <li><a href="https://www.i18next.com/" target="_blank">i18next - Framework de internacionalización</a></li>
+        <li><a href="https://unicode.org/cldr/" target="_blank">Unicode CLDR - Common Locale Data Repository</a></li>
+      </ul>
+      
+      <h3>Recursos Adicionales</h3>
+      <ul>
+        <li><a href="https://unicode.org/reports/tr35/" target="_blank">Unicode Technical Standard #35</a></li>
+        <li><a href="https://www.iso.org/iso-4217-currency-codes.html" target="_blank">ISO 4217 - Códigos de moneda</a></li>
+        <li><a href="https://en.wikipedia.org/wiki/IETF_language_tag" target="_blank">IETF Language Tags</a></li>
+      </ul>
+    </section>
+    
+    <hr>
+    <a href="index.html">Volver a la lista de tutoriales</a>
+  </main>
+</body>
+</html>

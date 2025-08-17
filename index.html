@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Lista de Tutoriales</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    function toggleTheme() {
+      const theme = document.documentElement.getAttribute('data-theme');
+      document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'light' : 'dark');
+      localStorage.setItem('theme', document.documentElement.getAttribute('data-theme'));
+    }
+    window.onload = function() {
+      const saved = localStorage.getItem('theme');
+      if (saved) document.documentElement.setAttribute('data-theme', saved);
+    };
+  </script>
+</head>
+<body>
+  <button class="switch" aria-label="Cambiar modo día/noche" onclick="toggleTheme()">🌙/☀️</button>
+  <header>
+    <h1>Lista de Tutoriales</h1>
+  </header>
+  <main>
+    <ul>
+      <li><a href="Intl.html">Tutorial de Intl en JavaScript</a></li>
+      <!-- Puedes agregar más tutoriales aquí -->
+    </ul>
+  </main>
+</body>
+</html>
